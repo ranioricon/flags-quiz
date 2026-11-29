@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חידון דגלי העולם</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="דגלי העולם">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Secular+One&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cheerful game show for all ages: bright, warm, quick to read.
+   IDEA: a flag-raising day on a hilltop; every question raises a new flag up the pole.
+   PICTURE: a sky scene (sun, clouds, rolling hill) with the flag waving on its pole; a marquee of flags on the home screen.
+   COLOUR and TYPE: sky blue to light blue, sun yellow buttons, grass green hill, coral for misses; Secular One for titles, Rubik for text.
+   LAYOUT: sky band on top of every screen, white play area below; answers 2×2, one column on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1126);--ink:light-dark(#141936,#eef0ff);--mute:light-dark(#5b6283,#a7add0);
+--tile:light-dark(#ffffff,#171d3d);--line:light-dark(#dfe3f3,#2b335f);--soft:light-dark(#f3f6ff,#141a36);
+--sky1:light-dark(#2563eb,#0a1140);--sky2:light-dark(#3b8bff,#17256e);--sky3:light-dark(#8fd0ff,#2a3c96);
+--hill:light-dark(#57c26b,#1f6a3c);--hill2:light-dark(#3fa856,#17522e);
+--sun:#ffc531;--sun2:#e3a100;--blue:#2563eb;
+--ok:light-dark(#13945a,#34c97f);--okbg:light-dark(#e2f7eb,#0f3a25);
+--bad:light-dark(#e2412f,#ff6b5a);--badbg:light-dark(#fde7e3,#43181a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding-inline:max(4vw,16px)}
+[data-v]{display:none}
+body[data-s=home] [data-v~=home],body[data-s=play] [data-v~=play],body[data-s=end] [data-v~=end],body[data-s=learn] [data-v~=learn]{display:block}
+
+/* sky */
+.sky{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--sky3));padding-top:14px}
+.sun{position:absolute;top:72px;right:5%;width:72px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff6c9,var(--sun) 60%);box-shadow:0 0 0 10px rgba(255,214,90,.16)}
+:root[data-theme=dark] .sun{background:radial-gradient(circle at 40% 40%,#fff,#d9defa 70%);box-shadow:0 0 40px rgba(220,226,255,.35)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{background:radial-gradient(circle at 40% 40%,#fff,#d9defa 70%);box-shadow:0 0 40px rgba(220,226,255,.35)}}
+.cloud{position:absolute;height:26px;border-radius:30px;background:rgba(255,255,255,.85)}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:46%;aspect-ratio:1;left:14%;bottom:30%}.cloud::after{width:34%;aspect-ratio:1;left:48%;bottom:22%}
+.c1{width:120px;top:150px;left:4%}.c2{width:84px;top:250px;left:26%;opacity:.6}.c3{width:104px;top:190px;right:4%;opacity:.8}
+:root[data-theme=dark] .cloud{opacity:.12}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cloud{opacity:.12}}
+.hill{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(46px,8vw,86px);z-index:3;display:block}
+.top{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:500}
+body[data-s=home] .home-btn{visibility:hidden}
+.brand{font:400 20px/1 "Secular One",Rubik,sans-serif;text-shadow:0 2px 8px rgba(0,0,30,.25)}
+body[data-s=home] .brand{visibility:hidden}
+.seg{display:inline-flex;background:rgba(255,255,255,.18);border-radius:999px;padding:4px}
+.seg button{min-height:36px;min-width:46px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.scene{position:relative;z-index:2}
+
+/* home hero */
+.hero{text-align:center;padding:26px 0 calc(clamp(46px,8vw,86px) + 18px)}
+h1{font:400 clamp(38px,8vw,64px)/1.05 "Secular One",Rubik,sans-serif;margin:0;text-wrap:balance;text-shadow:0 3px 14px rgba(0,10,60,.3)}
+.sub{font-size:clamp(16px,2.4vw,19px);max-width:26em;margin:10px auto 0;opacity:.95;text-wrap:balance}
+.marq{direction:ltr;margin-top:26px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:14px;width:max-content;padding:7px 0;animation:slide 80s linear infinite}
+.track.rev{animation-direction:reverse;animation-duration:95s}
+@keyframes slide{to{transform:translateX(-50%)}}
+.mf{flex:none;width:84px;aspect-ratio:3/2;border-radius:6px;overflow:hidden;box-shadow:0 6px 14px rgba(0,10,60,.28);background:rgba(255,255,255,.25);display:grid;place-items:center}
+.mf img{width:100%;height:100%;object-fit:cover;display:block}.mf .emo{font-size:56px}
+
+/* play */
+.hud{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:500;white-space:nowrap}
+.pill svg{width:18px;height:18px;flex:none}
+.pill b{font-weight:800}
+.bar{height:10px;max-width:520px;margin:12px auto 0;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:6px;transition:width .35s}
+.stage{position:relative;height:calc(clamp(170px,40vw,280px) + clamp(46px,8vw,86px) + 30px)}
+.pole{position:absolute;top:12px;bottom:0;left:calc(50% - min(32vw,210px) - 9px);width:9px;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#f4f6ff,#a9b3e6)}
+.pole::before{content:"";position:absolute;top:-12px;left:-5px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7d1,var(--sun) 70%)}
+.flag{position:absolute;top:26px;left:50%;translate:-50% 0;width:min(64vw,420px);aspect-ratio:3/2;border-radius:4px 8px 8px 4px;overflow:hidden;box-shadow:0 20px 40px rgba(0,10,60,.35);background:rgba(255,255,255,.3);display:grid;place-items:center;transform-origin:left center}
+.flag img{width:100%;height:100%;display:block;object-fit:cover}
+.flag .emo{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:min(40vw,250px);line-height:1}
+.flag.svg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(0,0,0,.13) 50%,rgba(255,255,255,.22)) 0 0/260px 100% repeat-x;animation:wave 3.2s linear infinite;pointer-events:none}
+@keyframes wave{to{background-position:260px 0}}
+.raise{animation:raise .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes raise{from{transform:translateY(55%) scaleY(.85);opacity:0}to{transform:none;opacity:1}}
+
+main{padding-top:6px;padding-bottom:48px}
+.askrow{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+.ask{flex:1;font:400 clamp(20px,3.4vw,26px)/1.2 "Secular One",Rubik,sans-serif;text-align:center;margin:0}
+.arrow{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--tile);display:grid;place-items:center;box-shadow:0 3px 0 var(--line)}
+.arrow svg{width:22px;height:22px}
+:root[dir=rtl] .arrow svg{scale:-1 1}
+.arrow:disabled{opacity:.35;cursor:default;box-shadow:none}
+.arrow:not(:disabled):hover{border-color:var(--blue)}
+.review{text-align:center;margin:-6px 0 14px;font-size:14px;font-weight:500;color:var(--blue)}
+:root[data-theme=dark] .review{color:#8ea9ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .review{color:#8ea9ff}}
+.opt.still{animation:none}
+.helps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}
+.help{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 14px 5px 6px;border-radius:999px;border:2px solid var(--line);background:var(--tile);font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--line);transition:transform .1s}
+:root[dir=rtl] .help{padding:5px 6px 5px 14px}
+.help:not(:disabled):hover{transform:translateY(-2px);border-color:var(--blue)}
+.help .ic{flex:none;min-width:34px;height:32px;padding:0 8px;border-radius:999px;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:14px;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.help .ic{background:#e04fb0}
+.help .left{font-size:12px;color:var(--mute);font-weight:500}
+.help:disabled{opacity:.4;cursor:default;box-shadow:none}
+.opt.gone{opacity:.22;text-decoration:line-through;box-shadow:none}
+.opt.gone.now{animation:poof .4s}
+@keyframes poof{0%{opacity:1;transform:scale(1.04)}100%{opacity:.22;transform:none}}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--tile);font-size:18px;font-weight:700;text-align:start;box-shadow:0 4px 0 var(--line);transition:transform .1s,box-shadow .1s,border-color .15s}
+.opt:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--line)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt .k{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:800}
+.o0 .k{background:#ff5a47}.o1 .k{background:#2b7cff}.o2 .k{background:#f5a400}.o3 .k{background:#e04fb0}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg);box-shadow:0 4px 0 var(--ok);animation:pop .35s}
+.opt.ok .k{background:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg);box-shadow:0 4px 0 var(--bad);animation:shake .4s}
+.opt.bad .k{background:var(--bad)}
+.opt.dim{opacity:.45}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fb{min-height:64px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:18px;text-align:center}
+.msg{font-weight:800;font-size:19px}.msg.friend{color:var(--ink);font-weight:700;flex-basis:100%}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.btn{min-height:54px;padding:12px 28px;border-radius:16px;border:0;background:var(--sun);color:#2a1d00;font-weight:800;font-size:18px;box-shadow:0 5px 0 var(--sun2);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--sun2)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sun2)}
+.btn.alt{background:var(--tile);color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn.big{min-height:62px;font-size:20px;padding-inline:34px}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin-top:20px}
+
+/* home panel */
+.panel{max-width:640px;margin:0 auto;text-align:center}
+.panel h2{font:400 20px/1.2 "Secular One",Rubik,sans-serif;margin:18px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--tile);font-weight:500;font-size:16px}
+.chip .n{font-size:13px;color:var(--mute);margin-inline-start:4px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip[aria-pressed=true] .n{color:rgba(255,255,255,.8)}
+.chip.len{min-width:56px;font-weight:700}
+.chip:disabled{opacity:.35;cursor:default}
+.lennote{margin:12px 0 0;color:var(--mute);font-size:15px}
+.tools{display:flex;align-items:center;gap:8px}
+.snd{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}
+.snd svg{width:22px;height:22px}
+/* read aloud: top-bar button, home switch, small speaker buttons, friendly notice */
+#tts[aria-pressed=true]{background:#fff;color:var(--blue)}
+.qhead{display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;margin:8px 0 5px}
+.panel .qhead h2{margin:0}
+.ttsT{display:inline-flex;align-items:center;gap:8px;min-height:26px;padding:1px 12px 1px 5px;border-radius:999px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:13px}
+:root[dir=rtl] .ttsT{padding:1px 5px 1px 12px}
+.ttsT .sw{flex:none;width:30px;height:18px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.ttsT .sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .15s}
+.ttsT[aria-pressed=true]{border-color:var(--ok);background:var(--okbg)}
+.ttsT[aria-pressed=true] .sw{background:var(--ok)}
+.ttsT[aria-pressed=true] .sw::after{inset-inline-start:14px}
+.say{display:none;flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--tile);color:var(--blue);place-items:center}
+body.tts .say{display:inline-grid}
+.say svg{width:18px;height:18px}
+.where .say{width:30px;height:30px;margin-inline-start:8px;vertical-align:middle}
+.toast{position:fixed;left:50%;top:16px;translate:-50% 0;z-index:80;width:min(460px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--tile);color:var(--ink);border:2px solid var(--sun);box-shadow:0 12px 30px rgba(0,10,60,.3);font-size:14px;line-height:1.45}
+.hsb{min-height:26px;padding:1px 12px;border-radius:999px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:13px}
+.hsb:hover{border-color:var(--blue)}
+/* stopwatch, time stats, high-score table */
+/* stopwatch beside the flag: ring fills once every 10 seconds (green, then yellow after 5 s, orange after 10 s); design only, no time limit */
+.swatch{--sws:clamp(80px,(var(--fw)/3 - 2px)*2,124px);position:absolute;z-index:3;width:var(--sws);height:calc(var(--sws) + 14px);left:calc(50% - var(--fw)/2 - 9px - 26px - var(--sws));top:calc(12px + var(--fw)/3 - var(--sws)/2 - 14px);pointer-events:none}
+.sw-crown{position:absolute;top:0;left:50%;translate:-50% 0;width:24%;height:9px;border-radius:5px 5px 2px 2px;background:var(--sun2);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.sw-crown::after{content:"";position:absolute;left:50%;top:100%;translate:-50% 0;width:36%;height:6px;background:light-dark(#9aa3c4,#6a73a8)}
+.sw-btn{position:absolute;top:calc(14px + 4%);right:9%;width:15%;height:8px;border-radius:3px;background:#ff5a47;rotate:45deg;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.sw-body{position:absolute;left:0;right:0;bottom:0;height:var(--sws);border-radius:50%;background:light-dark(#fff,#1d2450);box-shadow:0 8px 22px rgba(0,10,60,.35),inset 0 -4px 0 light-dark(#e6eaf5,#141a3a);display:grid;place-items:center}
+.sw-ring{position:absolute;inset:6%;width:88%;height:88%;rotate:-90deg}
+.sw-ring circle{fill:none;stroke-width:9}
+.sw-track{stroke:light-dark(#e8ecf7,#2b335f)}
+.sw-prog{stroke:#2fd07f;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100}
+.sw-txt{position:relative;display:grid;justify-items:center;line-height:1;color:var(--ink)}
+.sw-txt b{font:800 calc(var(--sws)*.25)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.sw-txt small{margin-top:4px;font-size:calc(var(--sws)*.095);color:var(--mute);font-weight:600;white-space:nowrap}
+.sw-pause{position:absolute;top:15%;left:50%;translate:-50% 0;width:15%;height:15%;fill:var(--mute);display:none}
+.swatch[data-state=paused] .sw-prog{stroke:light-dark(#b8bfd6,#4b5486)}
+.swatch[data-state=paused] .sw-pause{display:block}
+.swatch[data-state=paused] .sw-txt b{color:var(--mute)}
+.swatch.pop .sw-body{animation:swpop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes swpop{40%{transform:scale(1.13)}}
+.sw-fly{position:absolute;left:50%;top:0;translate:-50% 0;padding:3px 10px;border-radius:999px;background:#8a93b0;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,10,60,.25);animation:swfly 1.3s ease-out forwards}
+.sw-fly.ok{background:var(--ok)}
+@keyframes swfly{0%{transform:translateY(0) scale(.7);opacity:0}15%{transform:translateY(-10px) scale(1);opacity:1}100%{transform:translateY(-64px);opacity:0}}
+body.timed[data-s=play] .cloud{display:none}
+@media(max-width:900px){.swatch{--sws:56px;left:max(-14px,calc(50% - var(--fw)/2 - 9px - 6px - var(--sws)));top:0}.sw-ring circle{stroke-width:11}.sw-txt small .swl{display:none}.sw-txt small{margin-top:2px;font-size:9px}.sw-btn{height:6px}.sw-fly{font-size:12px;padding:2px 8px}}
+@media(prefers-reduced-motion:reduce){.swatch.pop .sw-body,.sw-fly{animation:none}.sw-fly{display:none}}
+.rtxt{display:flex;flex-direction:column;align-items:flex-start}
+body[data-s=end] .hill{height:clamp(24px,3vw,40px)}
+body[data-s=end] .result{display:flex;align-items:center;justify-content:center;gap:16px;padding:0 0 calc(clamp(24px,3vw,40px) + 8px);text-align:start}
+body[data-s=end] .medal{width:clamp(56px,7vw,76px);margin:0}
+body[data-s=end] .pct{font-size:clamp(40px,6vw,56px);margin:0}
+body[data-s=end] .result h2{font-size:clamp(18px,2.6vw,24px);margin:2px 0 0}
+body[data-s=end] .endp{margin:0 0 10px;font-size:16px}
+body[data-s=end] .row .btn{min-height:46px;padding:8px 18px;font-size:16px}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.stat{background:var(--soft);border-radius:12px;padding:5px 12px;text-align:center;min-width:104px}
+.stat span{display:block;font-size:12px;color:var(--mute)}.stat b{font-size:16px;font-variant-numeric:tabular-nums}
+.endgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.endgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.savef{margin:12px auto 0;max-width:400px;text-align:start}
+.savef label{display:block;font-size:13px;color:var(--mute);margin:0 0 3px}
+.saverow{display:flex;gap:8px}
+.saverow input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font:inherit;font-size:16px}
+.saverow .btn{min-height:44px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.hsmsg{margin:8px 0 0;text-align:center;font-weight:800;font-size:17px;min-height:0}.hsmsg:empty{display:none}
+.board{border:2px solid var(--line);border-radius:16px;padding:8px 10px;background:var(--tile)}
+.board h3{font:400 16px/1.2 "Secular One",Rubik,sans-serif;margin:0;text-align:center}
+.board .bsub{margin:0 0 6px;text-align:center;font-size:12px;color:var(--mute)}
+.board ol{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:30px minmax(0,1fr) auto 3.2em;gap:8px;align-items:center;padding:2px 6px;border-radius:8px;font-size:14px;line-height:1.35}
+.board li:nth-child(odd){background:var(--soft)}
+.board li .rk{text-align:center;font-weight:800}.board li .nmc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li .tc{text-align:end;font-variant-numeric:tabular-nums;color:var(--mute)}
+.board li.me{background:var(--okbg);outline:2px solid var(--ok);font-weight:700}
+.board li.ghost{background:none;outline:2px dashed var(--ok)}
+.board .none{margin:8px 0;text-align:center;color:var(--mute);font-size:14px}
+.hscard{position:relative;text-align:start;max-width:460px;padding:16px}
+.hscard .x{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);font-size:22px;line-height:1}
+.hscard .board{border:0;padding:0;background:none}
+.toast p{margin:0;flex:1}.toast button{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--soft);font-size:18px;line-height:1}.snd .s-off,.snd[aria-pressed=false] .s-on{display:none}.snd[aria-pressed=false] .s-off{display:block}
+.mastery{max-width:440px;margin:20px auto 0;padding:14px 16px;border-radius:16px;background:var(--soft)}
+.mbar{height:12px;border-radius:7px;background:var(--line);overflow:hidden}
+.mbar i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#2fd07f,#13945a);transition:width .5s}
+.mastery p{margin:8px 0 0;font-weight:700}.mastery .msmall{font-weight:400;font-size:14px;color:var(--mute);margin-top:2px}
+.card{position:relative}.card .got{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.card .got svg{width:14px;height:14px}
+/* play screen sized by the window height too, so the flag, question, answers and 50:50 fit without scrolling */
+:root{--fw:min(64vw,420px);--hh:clamp(46px,8vw,86px)}
+body[data-s=play]{--hh:clamp(24px,2.8vw,38px);--fw:min(64vw,400px,max(140px,(100vh - 520px)*1.5))}
+body[data-s=play] .hill{height:var(--hh)}
+body[data-s=play] .hud{margin-top:4px}
+body[data-s=play] .sky{padding-top:8px}
+body[data-s=play] .pill{padding:3px 12px}
+body[data-s=play] .bar{margin-top:6px;height:8px}
+.stage{height:calc(var(--fw)/1.5 + var(--hh) + 18px)}
+.flag{top:12px;width:var(--fw)}
+.pole{top:4px;left:calc(50% - var(--fw)/2 - 9px)}
+.flag .emo{font-size:calc(var(--fw)*.6)}
+body[data-s=play] main{padding-top:0}
+body[data-s=play] .askrow{margin:0 0 10px}
+body[data-s=play] .helps{margin-top:10px}
+/* after answering (and on a friend's turn) the response row takes the place of the 50:50 row, so the height does not grow */
+body[data-s=play] .fb{min-height:0;margin-top:10px;gap:8px 12px}
+body[data-s=play] .fb:empty{display:none}
+body[data-s=play] .fb .btn{min-height:44px;padding:8px 14px;font-size:15px}
+body[data-s=play] .fb .msg{font-size:17px}
+/* capital in small type under each answer */
+.opt .tx{display:grid;gap:1px;min-width:0}
+.opt .cap{font-size:13px;font-weight:500;color:var(--mute);line-height:1.2}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+/* compact home: the start buttons sit in the sky so play starts without scrolling */
+.hero{padding:0 0 calc(clamp(24px,3vw,36px) + 6px)}
+.hero h1{font-size:clamp(28px,4vw,38px)}
+.hero .sub{margin-top:4px;font-size:clamp(14px,1.7vw,16px);line-height:1.45}
+.hero .cta{margin-top:8px}
+.hero .btn.big{min-height:50px;font-size:18px;padding:8px 26px}
+.hero .marq{margin-top:8px}
+.hero .track{gap:8px;padding:2px 0}
+.hero .mf{width:45px;border-radius:4px;box-shadow:0 4px 10px rgba(0,10,60,.25)}.hero .mf .emo{font-size:30px}
+body[data-s=home] .hill{height:clamp(24px,3vw,36px)}
+.panel h2{font-size:16px;margin:10px 0 5px}
+/* start button: at the start of the line (right in Hebrew, left in English), with the game summary beside it */
+.gorow{display:flex;align-items:center;justify-content:flex-start;gap:8px 16px;flex-wrap:wrap;margin-top:14px}
+.gorow .lennote{margin:0;text-align:start}
+@media(max-width:600px){.gorow{position:sticky;bottom:0;z-index:8;justify-content:center;margin-inline:-16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%);flex-direction:column-reverse;gap:4px}
+ .gorow .btn{width:100%;max-width:340px}.gorow .lennote{text-align:center}}
+.pair{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.panel{max-width:860px}.pair{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}}
+.panel .lennote{margin-top:8px;font-size:14px}
+/* "learned X of Y" as one thin line; the explanation opens from the small ? */
+.panel .mastery{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;max-width:none;margin:10px auto 0;padding:0;background:none;border-radius:0}
+.panel .mastery #mtext{margin:0;font-size:13px;font-weight:700}
+.panel .mbar{flex:none;width:110px;height:5px}
+.mq{flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--tile);color:var(--mute);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center}
+.panel .mastery .msmall{display:none;flex-basis:100%;font-size:12px;margin:0;line-height:1.35}
+.panel .mastery.open .msmall{display:block}
+body[data-s=home] main{padding-bottom:6px}
+/* wider screens: "learned" line sits beside the start button, under the game summary */
+@media(min-width:601px){
+ .panel{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px}
+ .panel>*{grid-column:1/-1}
+ .gorow{display:contents}
+ .gorow #go{grid-column:1;grid-row:span 2;margin-top:12px;align-self:center}
+ .gorow .lennote{grid-column:2;align-self:end;margin-top:12px}
+ .panel>.mastery{grid-column:2;justify-content:flex-start;margin:4px 0 0;align-self:start}
+ .panel .mastery .msmall{text-align:start}
+ .panel h2{margin:8px 0 5px}
+ .panel .chips{gap:6px 8px}
+ body[data-s=home] main{padding-bottom:4px}
+ body[data-s=home] .foot{padding:6px 16px 8px}
+}
+/* install link and rights share one short line at the bottom */
+.foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 16px;padding:8px 16px 10px}
+.foot .inst{display:inline-flex;gap:5px;margin:0;min-height:0;padding:0;border-radius:0;background:none;color:var(--mute);font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.foot .inst:hover{background:none;color:var(--ink)}
+.foot .inst.hide,body:not([data-s=home]) .foot .inst{display:none}
+
+/* end */
+.result{text-align:center;padding:8px 0 calc(clamp(46px,8vw,86px) + 14px)}
+.medal{width:clamp(110px,18vw,150px);height:auto;display:block;margin:4px auto 0;filter:drop-shadow(0 10px 18px rgba(0,10,60,.3))}
+.pct{font:400 clamp(54px,12vw,88px)/1 "Secular One",Rubik,sans-serif;margin-top:4px;text-shadow:0 3px 14px rgba(0,10,60,.3)}
+.result h2{font:400 clamp(22px,4vw,30px)/1.15 "Secular One",Rubik,sans-serif;margin:6px 0 0}
+.endp{text-align:center;color:var(--mute);font-size:17px;margin:4px 0 20px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.missh{font:400 20px/1.2 "Secular One",Rubik,sans-serif;margin:34px 0 12px;text-align:center}
+.miss{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.miss li{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--tile)}
+.mini-flag{flex:none;width:64px;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:var(--soft);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.mini-flag img{width:100%;height:100%;object-fit:cover}.mini-flag .emo{font-size:38px}
+.miss b{display:block;line-height:1.25}.miss small{color:var(--bad);font-size:13px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* learn */
+.lhead{text-align:center;padding:16px 0 calc(clamp(46px,8vw,86px) + 10px)}
+.lhead h1{font-size:clamp(32px,6vw,48px)}
+.lhead .chips{margin-top:16px}
+.lhead .chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+.lhead .chip .n{color:rgba(255,255,255,.75)}
+.lhead .chip[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+.lhead .chip[aria-pressed=true] .n{color:var(--mute)}
+.search{width:100%;max-width:440px;display:block;margin:16px auto 0;min-height:50px;padding:10px 18px;font:inherit;font-size:16px;color:#141936;background:#fff;border:0;border-radius:999px;box-shadow:0 8px 20px rgba(0,10,60,.2)}
+.reg{margin-top:26px}
+.reg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.reg-h h2{display:flex;align-items:center;gap:10px;font:400 26px/1.1 "Secular One",Rubik,sans-serif;margin:0}
+.reg-h .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.reg-h small{font:500 14px Rubik,sans-serif;color:var(--mute)}
+.mini{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:15px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.card{border-radius:14px;background:var(--tile);border:2px solid var(--line);padding:10px;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(20,30,90,.12)}
+.card .mini-flag{width:100%;border-radius:6px}.card .mini-flag .emo{font-size:72px}
+.card p{margin:8px 2px 0;font-weight:700;line-height:1.3}
+/* learn mode: capital under the name; long names wrap instead of being cut */
+.card .lcap{display:block;margin:2px 2px 0;font-size:13px;font-weight:500;color:var(--mute);line-height:1.3;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--mute);margin-top:30px}
+.foot{border-top:1px solid var(--line);padding:18px 16px 26px;text-align:center;font-size:14px;color:var(--mute)}
+/* celebration on a correct answer */
+.burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:40}
+.burst i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);background:var(--c);border-radius:var(--br);animation:burst var(--t,.9s) cubic-bezier(.15,.7,.3,1) forwards}
+.burst i.star{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);border-radius:0}
+@keyframes burst{0%{transform:translate(0,0) scale(.2);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
+.cheer{position:absolute;left:50%;top:40%;z-index:5;translate:-50% -50%;font:400 clamp(28px,6vw,46px)/1 "Secular One",Rubik,sans-serif;background:var(--sun);color:#2a1d00;padding:12px 28px;border-radius:999px;border:3px solid #fff;box-shadow:0 6px 0 var(--sun2),0 16px 34px rgba(0,10,60,.4);rotate:-6deg;white-space:nowrap;pointer-events:none;animation:cheer 1.7s ease forwards}
+.cheer.fire{background:#ff5a47;color:#fff;box-shadow:0 6px 0 #c93526,0 16px 34px rgba(0,10,60,.4)}
+@keyframes cheer{0%{transform:scale(0)}16%{transform:scale(1.2)}26%{transform:scale(.96)}34%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.85) translateY(-24px)}}
+.pill{position:relative}
+.plus{position:absolute;top:-4px;inset-inline-end:10px;font-weight:800;font-size:18px;color:var(--sun);text-shadow:0 2px 6px rgba(0,10,60,.4);pointer-events:none;animation:plus 1.1s ease-out forwards}
+@keyframes plus{to{transform:translateY(-30px);opacity:0}}
+.flag.yay{animation:yay .6s ease}
+@keyframes yay{30%{transform:scale(1.07) rotate(-1.5deg)}60%{transform:scale(.98) rotate(.6deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.cheer{animation:none}.flag.yay{animation:none}}
+/* answered flags collect in the side gutters: left first, then right */
+/* side columns stay inside the window; when full they scroll (thin visible bar, edge fades, "more" labels) */
+.rail{position:fixed;top:12px;bottom:12px;z-index:6;display:none;grid-auto-rows:58px;align-content:start;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 14px 4px;
+ scrollbar-width:thin;scrollbar-color:light-dark(#c3cbe3,#3a4373) transparent;--ft:0px;--fb:0px;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
+.rail::-webkit-scrollbar{width:6px}.rail::-webkit-scrollbar-track{background:transparent}.rail::-webkit-scrollbar-thumb{background:light-dark(#c3cbe3,#3a4373);border-radius:3px}
+.rail.compact .rc{height:40px;padding:2px 6px 2px 3px;gap:6px;border-radius:8px;font-size:11.5px}
+.rail.compact .rc .mini-flag{width:30px;border-radius:2px}.rail.compact .rc .mini-flag .emo{font-size:18px}
+.rail.compact .rc .rt{gap:0}.rail.compact .rc .rcp{font-size:10px}
+.rmore{position:fixed;z-index:7;translate:-50% 0;padding:3px 10px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap;box-shadow:0 4px 10px rgba(0,10,60,.25)}
+.rmore[hidden],body:not(.wide) .rmore,body:not([data-s=play]) .rmore{display:none}
+#railL{left:10px}#railR{right:10px}
+body.wide[data-s=play] .rail{display:grid}
+body.wide[data-s=play] .sun,body.wide[data-s=play] .c1,body.wide[data-s=play] .c3{display:none}
+.rc{display:flex;align-items:center;gap:8px;height:58px;padding:4px 8px 4px 4px;border-radius:10px;border:2px solid var(--line);background:var(--tile);color:var(--ink);font-size:13px;font-weight:700;line-height:1.15;text-align:start;box-shadow:0 3px 10px rgba(0,10,60,.18);transition:transform .15s}
+.rc:hover{transform:translateY(-2px)}
+.rc.ok{border-color:var(--ok)}.rc.bad{border-color:var(--bad)}
+.rc.on{outline:3px solid var(--sun);outline-offset:1px}
+.rc .mini-flag{width:48px;border-radius:3px}.rc .mini-flag .emo{font-size:28px}
+/* column cards: name and capital, long text cut with "…" (the tooltip has it in full) */
+.rc .rt{display:grid;gap:2px;min-width:0;flex:1}
+.rc .rn,.rc .rcp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .rcp{font-size:11.5px;font-weight:500;color:var(--mute)}
+.rc.new{opacity:0}
+.rc.pop{animation:pop .4s}
+.strip-h{font:400 18px/1.2 "Secular One",Rubik,sans-serif;margin:26px 0 10px;text-align:center}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:8px}
+body.wide .strip-wrap{display:none}
+.flyer{position:fixed;z-index:60;pointer-events:none;border-radius:4px;overflow:hidden;box-shadow:0 10px 24px rgba(0,10,60,.35);display:grid;place-items:center;background:var(--tile)}
+.flyer img{width:100%;height:100%;object-fit:cover;display:block}.flyer .emo{font-size:200%}
+.inst{display:inline-flex;align-items:center;gap:8px;margin-top:22px;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font-weight:700;font-size:15px}
+.inst:hover{background:var(--line)}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(5,10,40,.55);display:grid;place-items:center;padding:16px}
+.mcard{background:var(--bg);color:var(--ink);border-radius:20px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+.mcard h3{font:400 24px/1.2 "Secular One",Rubik,sans-serif;margin:0 0 10px}
+.mcard p{margin:0 0 12px;text-align:start}
+.facts{margin-top:16px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:center;border:2px solid var(--line);border-radius:18px;padding:12px;background:var(--tile)}
+.map{width:100%;height:auto;display:block;border-radius:12px;background:light-dark(#d9efff,#142554)}
+.map .land{fill:light-dark(#c3cde0,#34407a);stroke:light-dark(#fff,#1b2550);stroke-width:.6;stroke-linejoin:round}
+.map .hit{fill:#ff5a47;stroke:#fff;stroke-width:.8}
+.map .ring{fill:none;stroke:#ff5a47;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+.map .pin{fill:#ffc531;stroke:#141936;stroke-width:2.5}
+@keyframes ring{from{transform:scale(.4);opacity:1}to{transform:scale(2.4);opacity:0}}
+.mapw{position:relative}.mapw small{position:absolute;inset-inline-start:8px;bottom:6px;font-size:12px;color:var(--mute)}
+.where{font:400 16px/1.2 "Secular One",Rubik,sans-serif;margin:0 0 6px}
+.fl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fl li{display:grid;gap:0}.fl span{font-size:13px;color:var(--mute)}.fl b{font-size:16px;line-height:1.25}
+.fcard{max-width:560px;position:relative;text-align:start;max-height:calc(100vh - 32px);overflow:auto}
+.fcard .x{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);font-size:24px;line-height:1}
+.fflag{width:min(220px,60%);aspect-ratio:3/2;margin:4px auto 10px;border-radius:6px;overflow:hidden;box-shadow:0 8px 20px rgba(0,10,60,.25);display:grid;place-items:center;background:var(--soft)}
+.fflag img{width:100%;height:100%;object-fit:cover}.fflag .emo{font-size:120px}
+.fcard h3{text-align:center}
+.fcard .facts{border:0;padding:0;margin:0;grid-template-columns:minmax(0,1fr)}
+.fcard .fl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.fl li.wide{grid-column:1/-1}
+.factlinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.factlinks .btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;font-size:15px;text-decoration:none;box-shadow:0 4px 0 var(--sun2)}
+.factlinks .btn.alt{box-shadow:0 4px 0 var(--line)}
+/* compact country card: small flag beside the name, map and facts side by side on wide screens, links in one row */
+.fcard{padding:14px 16px 16px}
+.fhead{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding-inline-end:46px}
+.fcard .fhead .fflag{flex:none;width:clamp(96px,9vw,120px);margin:0;border-radius:4px;box-shadow:0 4px 12px rgba(0,10,60,.2)}
+.fcard .fhead .fflag .emo{font-size:60px}
+.fcard .fhead h3{margin:0;text-align:start;font-size:clamp(22px,3vw,28px);line-height:1.15}
+.fcard .x{top:12px}
+.fcard .where{font-size:14px;margin:0 0 4px}
+.fcard .where .say{width:28px;height:28px}
+.fcard .facts .fl{gap:6px 14px}
+.fcard .fl span{font-size:12px}.fcard .fl b{font-size:15px;line-height:1.25}
+.fcard .factlinks{flex-wrap:nowrap;gap:6px;margin-top:12px}
+.fcard .factlinks .btn{flex:1 1 0;justify-content:center;text-align:center;min-height:40px;padding:6px 10px;font-size:14px;line-height:1.2;border-radius:12px}
+@media(min-width:761px){.fcard{max-width:820px}.fcard .facts{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center}}
+@media(max-width:760px){.fcard .mapw .map{width:min(100%,300px);margin-inline:auto}.fcard .factlinks .btn{font-size:13px;padding:5px 8px}}
+.miss li[data-code]{cursor:pointer;transition:transform .15s,border-color .15s}
+.miss li[data-code]:hover{transform:translateY(-2px);border-color:var(--blue)}
+.card{cursor:pointer;font:inherit;color:inherit;text-align:start;display:block;width:100%}
+@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}.facts .fl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}}
+@media(prefers-reduced-motion:reduce){.map .ring{animation:none;opacity:.6}}
+#blast{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.hide{display:none!important}
+@media(max-width:700px){.cloud,.sun{display:none}}
+@media(max-width:440px){.brand{display:none}.ans{gap:8px}.opt{min-height:58px;padding:8px 10px;gap:8px;font-size:16px;line-height:1.2;border-radius:14px}.opt .k{width:28px;height:28px;font-size:14px;border-radius:8px}.brand{font-size:17px}.ask{font-size:19px}.helps{margin-top:12px}.fb{margin-top:12px}}
+@media(max-width:330px){.ans{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.track,.flag.svg::after,.raise,.opt.ok,.opt.bad{animation:none}.bar i,.opt,.btn,.card{transition:none}}
+</style>
+</head>
+<body data-s="home">
+<header class="sky">
+ <div class="sun" aria-hidden="true"></div>
+ <div class="cloud c1" aria-hidden="true"></div><div class="cloud c2" aria-hidden="true"></div><div class="cloud c3" aria-hidden="true"></div>
+ <div class="wrap top">
+  <button class="home-btn" id="homeBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span data-t="home">ראשי</span></button>
+  <div class="brand" data-t="title">חידון דגלי העולם</div>
+  <div class="tools"><button class="snd" id="tts" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="snd" id="snd"><svg class="s-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><svg class="s-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+  <div class="seg" id="langs" role="group" aria-label="שפה / Language"></div></div>
+ </div>
+ <div class="wrap scene">
+  <div data-v="home"><div class="hero">
+   <h1 data-t="title">חידון דגלי העולם</h1>
+   <p class="sub" data-t="sub"></p>
+   <div class="cta">
+    <button class="btn alt big" id="goLearn" data-t="goLearn"></button>
+   </div>
+   <div class="marq" id="marq" aria-hidden="true"><div class="track"></div></div>
+  </div></div>
+  <div data-v="play">
+   <div class="hud">
+    <span class="pill"><span data-t="q">שאלה</span> <b id="qn">1</b>/<b id="qt">40</b></span>
+    <span class="pill" id="scPill"><svg viewBox="0 0 24 24" fill="#ffc531" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><span data-t="score">ניקוד</span> <b id="sc">0</b></span>
+    <span class="pill"><svg viewBox="0 0 24 24" fill="#ff7a45" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span data-t="streak">רצף</span> <b id="st">0</b></span>
+   </div>
+   <div class="bar"><i id="prog"></i></div>
+   <div class="stage"><div class="pole" aria-hidden="true"></div><div class="flag" id="flag" role="img"></div><div class="swatch hide" id="swatch" role="timer" aria-live="off" data-state="paused"><div class="sw-crown"></div><div class="sw-btn"></div><div class="sw-body"><svg class="sw-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="sw-track" cx="50" cy="50" r="44"/><circle class="sw-prog" id="swProg" cx="50" cy="50" r="44" pathLength="100"/></svg><svg class="sw-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg><div class="sw-txt"><b id="swNow">0.0</b><small><span class="swl" data-t="swTotal"></span> <span id="swTot">0:00</span></small></div></div></div></div>
+  </div>
+  <div data-v="end"><div class="result">
+   <svg class="medal" id="medal" viewBox="0 0 120 150" aria-hidden="true"><path d="M30 0h22l14 52H44z" fill="#ff5a47"/><path d="M90 0H68L54 52h22z" fill="#2b7cff"/><circle cx="60" cy="96" r="46" style="fill:var(--m2)"/><circle cx="60" cy="96" r="36" style="fill:var(--m1)"/><path d="M60 74l6.5 13.5 15 1.7-11 10.4 3 14.7L60 107l-13.5 7.3 3-14.7-11-10.4 15-1.7z" fill="#fff" opacity=".92"/></svg>
+   <div class="rtxt"><div class="pct" id="pct"></div>
+   <h2 id="endT"></h2></div>
+  </div></div>
+  <div data-v="learn"><div class="lhead">
+   <h1 data-t="learnT"></h1>
+   <p class="sub" data-t="learnSub"></p>
+   <input class="search" id="q" type="search" autocomplete="off">
+   <div class="chips" id="lregions"></div>
+  </div></div>
+ </div>
+ <svg class="hill" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 52C180 18 360 14 560 40s380 42 560 18 260-30 320-26V100H0z" style="fill:var(--hill2)"/>
+  <path d="M0 64C240 30 420 34 640 56s420 30 600 6 160-16 200-14V100H0z" style="fill:var(--hill)"/>
+  <path d="M0 86C300 70 600 68 900 78s420 8 540 2V100H0z" style="fill:var(--bg)"/>
+ </svg>
+</header>
+
+<main class="wrap">
+ <section data-v="home"><div class="panel">
+  <div class="qhead"><button class="ttsT" id="ttsHome" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span data-t="ttsOn"></span></button><button class="ttsT" id="timerHome" aria-pressed="true"><span class="sw" aria-hidden="true"></span><span data-t="timerOn"></span></button><button class="hsb" id="hsHome" data-t="hsBtn"></button></div>
+  <div class="pair">
+   <div><h2 data-t="regionH"></h2><div class="chips" id="regions"></div></div>
+   <div><h2 data-t="lenH"></h2><div class="chips" id="lens"></div></div>
+  </div>
+  <div class="gorow"><button class="btn big" id="go" data-t="go"></button><p class="lennote" id="lenNote"></p></div>
+  <div class="mastery" id="mastery"><p id="mtext"></p><div class="mbar"><i id="mbar"></i></div><button class="mq" id="mq" aria-expanded="false">?</button><p class="msmall" data-t="smart"></p></div>
+ </div></section>
+ <section data-v="play">
+  <div class="askrow">
+   <button class="arrow" id="prevBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <p class="ask" id="askT"></p><button class="say" id="sayQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+   <button class="arrow" id="fwdBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <p class="review hide" id="review"></p>
+  <div class="ans" id="ans"></div>
+  <div class="helps" id="helps"></div>
+  <div class="fb" id="fb"></div>
+  <div class="facts hide" id="facts"></div>
+  <p class="hint" data-t="hint"></p>
+  <div class="strip-wrap hide" id="stripWrap"><h3 class="strip-h" data-t="strip"></h3><div class="strip" id="strip"></div></div>
+ </section>
+ <section data-v="end">
+  <p class="endp" id="endP"></p>
+  <div class="stats" id="stats"></div>
+  <div class="endgrid">
+  <div class="endl">
+  <div class="row">
+   <button class="btn" id="again" data-t="again"></button>
+   <button class="btn alt" id="retry" data-t="retry"></button>
+   <button class="btn alt" id="endLearn" data-t="goLearn"></button>
+  </div>
+  <form class="savef" id="saveF"><label for="pname" data-t="yourName"></label><div class="saverow"><input id="pname" maxlength="20" autocomplete="nickname"><button class="btn" id="saveBtn" type="submit" data-t="saveHs"></button></div></form>
+  <p class="hsmsg" id="hsMsg"></p>
+  </div>
+  <div class="board" id="board"></div>
+  </div>
+  <h3 class="missh" id="missH" data-t="missH"></h3>
+  <ul class="miss" id="miss"></ul>
+ </section>
+ <section data-v="learn"><div id="regs"></div></section>
+</main>
+<div class="modal hide" id="fact" role="dialog" aria-modal="true"><div class="mcard fcard">
+ <button class="x" id="factClose" aria-label="×">×</button>
+ <div class="fhead"><div class="fflag" id="factFlag"></div><h3 id="factName"></h3></div><div id="factBody"></div><div class="factlinks" id="factLinks"></div>
+</div></div>
+<div class="modal hide" id="hs" role="dialog" aria-modal="true"><div class="mcard hscard"><button class="x" id="hsClose" aria-label="×">×</button><div class="board" id="hsBoard"></div></div></div>
+<div class="modal hide" id="howto" role="dialog" aria-modal="true" aria-labelledby="howtoT"><div class="mcard">
+ <h3 id="howtoT" data-t="installT"></h3><p data-t="ios"></p><p data-t="android"></p><p data-t="pc"></p>
+ <button class="btn" id="howtoClose" data-t="close"></button>
+</div></div>
+<aside class="rail" id="railL" aria-label="דגלים"></aside><aside class="rail" id="railR" aria-label="דגלים"></aside>
+<div class="toast hide" id="toast" role="status"><p id="toastT"></p><button id="toastX" aria-label="×">×</button></div>
+<footer class="foot"><button class="inst hide" id="install"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg><span data-t="install"></span></button><span data-t="rights">© 2026 BeamControl. כל הזכויות שמורות.</span></footer>
+<script>
+{
+const DATA=[["AL","אלבניה","Albania","eu"],["AD","אנדורה","Andorra","eu"],["AT","אוסטריה","Austria","eu"],["BY","בלארוס","Belarus","eu"],["BE","בלגיה","Belgium","eu"],["BA","בוסניה והרצגובינה","Bosnia and Herzegovina","eu"],["BG","בולגריה","Bulgaria","eu"],["HR","קרואטיה","Croatia","eu"],["CY","קפריסין","Cyprus","eu"],["CZ","צ׳כיה","Czechia","eu"],["DK","דנמרק","Denmark","eu"],["EE","אסטוניה","Estonia","eu"],["FI","פינלנד","Finland","eu"],["FR","צרפת","France","eu"],["DE","גרמניה","Germany","eu"],["GR","יוון","Greece","eu"],["HU","הונגריה","Hungary","eu"],["IS","איסלנד","Iceland","eu"],["IE","אירלנד","Ireland","eu"],["IT","איטליה","Italy","eu"],["LV","לטביה","Latvia","eu"],["LI","ליכטנשטיין","Liechtenstein","eu"],["LT","ליטא","Lithuania","eu"],["LU","לוקסמבורג","Luxembourg","eu"],["MT","מלטה","Malta","eu"],["MD","מולדובה","Moldova","eu"],["MC","מונקו","Monaco","eu"],["ME","מונטנגרו","Montenegro","eu"],["NL","הולנד","Netherlands","eu"],["MK","מקדוניה הצפונית","North Macedonia","eu"],["NO","נורווגיה","Norway","eu"],["PL","פולין","Poland","eu"],["PT","פורטוגל","Portugal","eu"],["RO","רומניה","Romania","eu"],["RU","רוסיה","Russia","eu"],["SM","סן מרינו","San Marino","eu"],["RS","סרביה","Serbia","eu"],["SK","סלובקיה","Slovakia","eu"],["SI","סלובניה","Slovenia","eu"],["ES","ספרד","Spain","eu"],["SE","שוודיה","Sweden","eu"],["CH","שווייץ","Switzerland","eu"],["UA","אוקראינה","Ukraine","eu"],["GB","בריטניה","United Kingdom","eu"],["VA","הוותיקן","Vatican City","eu"],["AF","אפגניסטן","Afghanistan","as"],["AM","ארמניה","Armenia","as"],["AZ","אזרבייג׳ן","Azerbaijan","as"],["BH","בחריין","Bahrain","as"],["BD","בנגלדש","Bangladesh","as"],["BT","בהוטן","Bhutan","as"],["BN","ברוניי","Brunei","as"],["KH","קמבודיה","Cambodia","as"],["CN","סין","China","as"],["GE","גאורגיה","Georgia","as"],["IN","הודו","India","as"],["ID","אינדונזיה","Indonesia","as"],["IR","איראן","Iran","as"],["IQ","עיראק","Iraq","as"],["IL","ישראל","Israel","as"],["JP","יפן","Japan","as"],["JO","ירדן","Jordan","as"],["KZ","קזחסטן","Kazakhstan","as"],["KP","קוריאה הצפונית","North Korea","as"],["KR","קוריאה הדרומית","South Korea","as"],["KW","כווית","Kuwait","as"],["KG","קירגיזסטן","Kyrgyzstan","as"],["LA","לאוס","Laos","as"],["LB","לבנון","Lebanon","as"],["MY","מלזיה","Malaysia","as"],["MV","האיים המלדיביים","Maldives","as"],["MN","מונגוליה","Mongolia","as"],["MM","מיאנמר","Myanmar","as"],["NP","נפאל","Nepal","as"],["OM","עומאן","Oman","as"],["PK","פקיסטן","Pakistan","as"],["PH","הפיליפינים","Philippines","as"],["QA","קטאר","Qatar","as"],["SA","ערב הסעודית","Saudi Arabia","as"],["SG","סינגפור","Singapore","as"],["LK","סרי לנקה","Sri Lanka","as"],["SY","סוריה","Syria","as"],["TJ","טג׳יקיסטן","Tajikistan","as"],["TH","תאילנד","Thailand","as"],["TL","טימור-לסטה","Timor-Leste","as"],["TR","טורקיה","Türkiye","as"],["TM","טורקמניסטן","Turkmenistan","as"],["AE","איחוד האמירויות הערביות","United Arab Emirates","as"],["UZ","אוזבקיסטן","Uzbekistan","as"],["VN","וייטנאם","Vietnam","as"],["YE","תימן","Yemen","as"],["DZ","אלג׳יריה","Algeria","af"],["AO","אנגולה","Angola","af"],["BJ","בנין","Benin","af"],["BW","בוטסואנה","Botswana","af"],["BF","בורקינה פאסו","Burkina Faso","af"],["BI","בורונדי","Burundi","af"],["CV","כף ורדה","Cape Verde","af"],["CM","קמרון","Cameroon","af"],["CF","הרפובליקה המרכז-אפריקאית","Central African Republic","af"],["TD","צ׳אד","Chad","af"],["KM","קומורו","Comoros","af"],["CG","הרפובליקה של קונגו","Republic of the Congo","af"],["CD","הרפובליקה הדמוקרטית של קונגו","DR Congo","af"],["CI","חוף השנהב","Ivory Coast","af"],["DJ","ג׳יבוטי","Djibouti","af"],["EG","מצרים","Egypt","af"],["GQ","גינאה המשוונית","Equatorial Guinea","af"],["ER","אריתריאה","Eritrea","af"],["SZ","אסוואטיני","Eswatini","af"],["ET","אתיופיה","Ethiopia","af"],["GA","גבון","Gabon","af"],["GM","גמביה","Gambia","af"],["GH","גאנה","Ghana","af"],["GN","גינאה","Guinea","af"],["GW","גינאה-ביסאו","Guinea-Bissau","af"],["KE","קניה","Kenya","af"],["LS","לסוטו","Lesotho","af"],["LR","ליבריה","Liberia","af"],["LY","לוב","Libya","af"],["MG","מדגסקר","Madagascar","af"],["MW","מלאווי","Malawi","af"],["ML","מאלי","Mali","af"],["MR","מאוריטניה","Mauritania","af"],["MU","מאוריציוס","Mauritius","af"],["MA","מרוקו","Morocco","af"],["MZ","מוזמביק","Mozambique","af"],["NA","נמיביה","Namibia","af"],["NE","ניז׳ר","Niger","af"],["NG","ניגריה","Nigeria","af"],["RW","רואנדה","Rwanda","af"],["ST","סאו טומה ופרינסיפה","São Tomé and Príncipe","af"],["SN","סנגל","Senegal","af"],["SC","איי סיישל","Seychelles","af"],["SL","סיירה לאון","Sierra Leone","af"],["SO","סומליה","Somalia","af"],["ZA","דרום אפריקה","South Africa","af"],["SS","דרום סודן","South Sudan","af"],["SD","סודן","Sudan","af"],["TZ","טנזניה","Tanzania","af"],["TG","טוגו","Togo","af"],["TN","תוניסיה","Tunisia","af"],["UG","אוגנדה","Uganda","af"],["ZM","זמביה","Zambia","af"],["ZW","זימבבואה","Zimbabwe","af"],["AG","אנטיגואה וברבודה","Antigua and Barbuda","am"],["AR","ארגנטינה","Argentina","am"],["BS","איי בהאמה","Bahamas","am"],["BB","ברבדוס","Barbados","am"],["BZ","בליז","Belize","am"],["BO","בוליביה","Bolivia","am"],["BR","ברזיל","Brazil","am"],["CA","קנדה","Canada","am"],["CL","צ׳ילה","Chile","am"],["CO","קולומביה","Colombia","am"],["CR","קוסטה ריקה","Costa Rica","am"],["CU","קובה","Cuba","am"],["DM","דומיניקה","Dominica","am"],["DO","הרפובליקה הדומיניקנית","Dominican Republic","am"],["EC","אקוודור","Ecuador","am"],["SV","אל סלבדור","El Salvador","am"],["GD","גרנדה","Grenada","am"],["GT","גואטמלה","Guatemala","am"],["GY","גיאנה","Guyana","am"],["HT","האיטי","Haiti","am"],["HN","הונדורס","Honduras","am"],["JM","ג׳מייקה","Jamaica","am"],["MX","מקסיקו","Mexico","am"],["NI","ניקרגואה","Nicaragua","am"],["PA","פנמה","Panama","am"],["PY","פרגוואי","Paraguay","am"],["PE","פרו","Peru","am"],["KN","סנט קיטס ונוויס","Saint Kitts and Nevis","am"],["LC","סנט לוסיה","Saint Lucia","am"],["VC","סנט וינסנט והגרנדינים","Saint Vincent and the Grenadines","am"],["SR","סורינאם","Suriname","am"],["TT","טרינידד וטובגו","Trinidad and Tobago","am"],["US","ארצות הברית","United States","am"],["UY","אורוגוואי","Uruguay","am"],["VE","ונצואלה","Venezuela","am"],["AU","אוסטרליה","Australia","oc"],["FJ","פיג׳י","Fiji","oc"],["KI","קיריבאטי","Kiribati","oc"],["MH","איי מרשל","Marshall Islands","oc"],["FM","מיקרונזיה","Micronesia","oc"],["NR","נאורו","Nauru","oc"],["NZ","ניו זילנד","New Zealand","oc"],["PW","פלאו","Palau","oc"],["PG","פפואה גינאה החדשה","Papua New Guinea","oc"],["WS","סמואה","Samoa","oc"],["SB","איי שלמה","Solomon Islands","oc"],["TO","טונגה","Tonga","oc"],["TV","טובאלו","Tuvalu","oc"],["VU","ונואטו","Vanuatu","oc"]];
+const FACTS={"AL":["טירנה","Tirana",41.33,19.82,["אלבנית"],["Albanian"],["לק אלבני"],["Albanian Lek"],"008"],"AD":["אנדורה לה ולה","Andorra la Vella",42.51,1.52,["קטלאנית"],["Catalan"],["אירו"],["Euro"],"020"],"AT":["וינה","Vienna",48.21,16.37,["גרמנית"],["German"],["אירו"],["Euro"],"040"],"BY":["מינסק","Minsk",53.9,27.57,["בלארוסית","רוסית"],["Belarusian","Russian"],["רובל בלארוסי"],["Belarusian Ruble"],"112"],"BE":["בריסל","Brussels",50.85,4.35,["הולנדית","צרפתית","גרמנית"],["Dutch","French","German"],["אירו"],["Euro"],"056"],"BA":["סרייבו","Sarajevo",43.86,18.41,["בוסנית","קרואטית","סרבית"],["Bosnian","Croatian","Serbian"],["מארק סחיר של בוסניה והרצגובינה"],["Bosnia-Herzegovina Convertible Mark"],"070"],"BG":["סופיה","Sofia",42.7,23.32,["בולגרית"],["Bulgarian"],["אירו"],["Euro"],"100"],"HR":["זאגרב","Zagreb",45.81,15.98,["קרואטית"],["Croatian"],["אירו"],["Euro"],"191"],"CY":["ניקוסיה","Nicosia",35.17,33.36,["יוונית","טורקית"],["Greek","Turkish"],["אירו"],["Euro"],"196"],"CZ":["פראג","Prague",50.08,14.44,["צ׳כית"],["Czech"],["קורונה צ׳כית"],["Czech Koruna"],"203"],"DK":["קופנהגן","Copenhagen",55.68,12.57,["דנית"],["Danish"],["כתר דני"],["Danish Krone"],"208"],"EE":["טאלין","Tallinn",59.44,24.75,["אסטונית"],["Estonian"],["אירו"],["Euro"],"233"],"FI":["הלסינקי","Helsinki",60.17,24.94,["פינית","שוודית"],["Finnish","Swedish"],["אירו"],["Euro"],"246"],"FR":["פריז","Paris",48.86,2.35,["צרפתית"],["French"],["אירו"],["Euro"],"250"],"DE":["ברלין","Berlin",52.52,13.4,["גרמנית"],["German"],["אירו"],["Euro"],"276"],"GR":["אתונה","Athens",37.98,23.73,["יוונית"],["Greek"],["אירו"],["Euro"],"300"],"HU":["בודפשט","Budapest",47.5,19.04,["הונגרית"],["Hungarian"],["פורינט הונגרי"],["Hungarian Forint"],"348"],"IS":["רייקיאוויק","Reykjavík",64.15,-21.94,["איסלנדית"],["Icelandic"],["כתר איסלנדי"],["Icelandic Króna"],"352"],"IE":["דבלין","Dublin",53.35,-6.26,["אנגלית","אירית"],["English","Irish"],["אירו"],["Euro"],"372"],"IT":["רומא","Rome",41.9,12.5,["איטלקית"],["Italian"],["אירו"],["Euro"],"380"],"LV":["ריגה","Riga",56.95,24.11,["לטבית"],["Latvian"],["אירו"],["Euro"],"428"],"LI":["ואדוץ","Vaduz",47.14,9.52,["גרמנית"],["German"],["פרנק שוויצרי"],["Swiss Franc"],"438"],"LT":["וילנה","Vilnius",54.69,25.28,["ליטאית"],["Lithuanian"],["אירו"],["Euro"],"440"],"LU":["לוקסמבורג","Luxembourg",49.61,6.13,["צרפתית","לוקסמבורגית","גרמנית"],["French","Luxembourgish","German"],["אירו"],["Euro"],"442"],"MT":["ולטה","Valletta",35.9,14.51,["מלטית","אנגלית"],["Maltese","English"],["אירו"],["Euro"],"470"],"MD":["קישינב","Chișinău",47.01,28.86,["רומנית"],["Romanian"],["לאו מולדובני"],["Moldovan Leu"],"498"],"MC":["מונקו","Monaco",43.73,7.42,["צרפתית"],["French"],["אירו"],["Euro"],"492"],"ME":["פודגוריצה","Podgorica",42.44,19.26,["מונטנגרית"],["Montenegrin"],["אירו"],["Euro"],"499"],"NL":["אמסטרדם","Amsterdam",52.37,4.9,["הולנדית"],["Dutch"],["אירו"],["Euro"],"528"],"MK":["סקופיה","Skopje",41.99,21.43,["מקדונית"],["Macedonian"],["דינר מקדוני"],["Macedonian Denar"],"807"],"NO":["אוסלו","Oslo",59.91,10.75,["נורווגית"],["Norwegian"],["כתר נורווגי"],["Norwegian Krone"],"578"],"PL":["ורשה","Warsaw",52.23,21.01,["פולנית"],["Polish"],["זלוטי פולני"],["Polish Zloty"],"616"],"PT":["ליסבון","Lisbon",38.72,-9.14,["פורטוגזית"],["Portuguese"],["אירו"],["Euro"],"620"],"RO":["בוקרשט","Bucharest",44.43,26.1,["רומנית"],["Romanian"],["לאו רומני"],["Romanian Leu"],"642"],"RU":["מוסקבה","Moscow",55.76,37.62,["רוסית"],["Russian"],["רובל רוסי"],["Russian Ruble"],"643"],"SM":["סן מרינו","San Marino",43.94,12.45,["איטלקית"],["Italian"],["אירו"],["Euro"],"674"],"RS":["בלגרד","Belgrade",44.79,20.45,["סרבית"],["Serbian"],["דינר סרבי"],["Serbian Dinar"],"688"],"SK":["ברטיסלאבה","Bratislava",48.15,17.11,["סלובקית"],["Slovak"],["אירו"],["Euro"],"703"],"SI":["לובליאנה","Ljubljana",46.06,14.51,["סלובנית"],["Slovenian"],["אירו"],["Euro"],"705"],"ES":["מדריד","Madrid",40.42,-3.7,["ספרדית"],["Spanish"],["אירו"],["Euro"],"724"],"SE":["שטוקהולם","Stockholm",59.33,18.07,["שוודית"],["Swedish"],["כתר שוודי"],["Swedish Krona"],"752"],"CH":["ברן","Bern",46.95,7.45,["גרמנית","צרפתית","איטלקית"],["German","French","Italian"],["פרנק שוויצרי"],["Swiss Franc"],"756"],"UA":["קייב","Kyiv",50.45,30.52,["אוקראינית"],["Ukrainian"],["הריבניה אוקראינית"],["Ukrainian Hryvnia"],"804"],"GB":["לונדון","London",51.51,-0.13,["אנגלית"],["English"],["לירה שטרלינג"],["British Pound"],"826"],"VA":["קריית הוותיקן","Vatican City",41.9,12.45,["איטלקית"],["Italian"],["אירו"],["Euro"],"336"],"AF":["קאבול","Kabul",34.53,69.17,["פרסית","פאשטו"],["Persian","Pashto"],["אפגני אפגני"],["Afghan Afghani"],"004"],"AM":["ירוואן","Yerevan",40.18,44.51,["ארמנית"],["Armenian"],["דראם ארמני"],["Armenian Dram"],"051"],"AZ":["באקו","Baku",40.41,49.87,["אזרית"],["Azerbaijani"],["מאנאט אזרבייג׳ני"],["Azerbaijani Manat"],"031"],"BH":["מנאמה","Manama",26.23,50.59,["ערבית"],["Arabic"],["דינר בחרייני"],["Bahraini Dinar"],"048"],"BD":["דאקה","Dhaka",23.81,90.41,["בנגלית"],["Bangla"],["טאקה בנגלדשי"],["Bangladeshi Taka"],"050"],"BT":["טהימפהו","Thimphu",27.47,89.64,["דזונקה"],["Dzongkha"],["רופי הודי","נגולטרום בהוטני"],["Indian Rupee","Bhutanese Ngultrum"],"064"],"BN":["בנדר סרי בגוואן","Bandar Seri Begawan",4.9,114.94,["מלאית"],["Malay"],["דולר ברוניי"],["Brunei Dollar"],"096"],"KH":["פנום פן","Phnom Penh",11.56,104.92,["חמרית"],["Khmer"],["ריל קמבודי"],["Cambodian Riel"],"116"],"CN":["בייג׳ינג","Beijing",39.9,116.41,["סינית"],["Chinese"],["יואן סיני"],["Chinese Yuan"],"156"],"GE":["טביליסי","Tbilisi",41.72,44.79,["גאורגית"],["Georgian"],["לארי גאורגי"],["Georgian Lari"],"268"],"IN":["ניו דלהי","New Delhi",28.61,77.21,["הינדי","אנגלית"],["Hindi","English"],["רופי הודי"],["Indian Rupee"],"356"],"ID":["ג׳קרטה","Jakarta",-6.21,106.85,["אינדונזית"],["Indonesian"],["רופיה אינדונזית"],["Indonesian Rupiah"],"360"],"IR":["טהראן","Tehran",35.69,51.39,["פרסית"],["Persian"],["ריאל איראני"],["Iranian Rial"],"364"],"IQ":["בגדד","Baghdad",33.31,44.36,["ערבית"],["Arabic"],["דינר עיראקי"],["Iraqi Dinar"],"368"],"IL":["ירושלים","Jerusalem",31.78,35.22,["עברית","ערבית"],["Hebrew","Arabic"],["שקל חדש"],["Israeli New Shekel"],"376"],"JP":["טוקיו","Tokyo",35.68,139.69,["יפנית"],["Japanese"],["ין יפני"],["Japanese Yen"],"392"],"JO":["עמאן","Amman",31.95,35.93,["ערבית"],["Arabic"],["דינר ירדני"],["Jordanian Dinar"],"400"],"KZ":["אסטנה","Astana",51.17,71.45,["רוסית","קזחית"],["Russian","Kazakh"],["טנגה קזחסטני"],["Kazakhstani Tenge"],"398"],"KP":["פיונגיאנג","Pyongyang",39.04,125.76,["קוריאנית"],["Korean"],["וון צפון קוריאני"],["North Korean Won"],"408"],"KR":["סיאול","Seoul",37.57,126.98,["קוריאנית"],["Korean"],["וון דרום קוריאני"],["South Korean Won"],"410"],"KW":["כווית","Kuwait City",29.38,47.99,["ערבית"],["Arabic"],["דינר כוויתי"],["Kuwaiti Dinar"],"414"],"KG":["בישקק","Bishkek",42.87,74.59,["קירגיזית","רוסית"],["Kyrgyz","Russian"],["סום קירגיזי"],["Kyrgyzstani Som"],"417"],"LA":["ויאנטיאן","Vientiane",17.97,102.63,["לאו"],["Lao"],["קיפ לאי"],["Laotian Kip"],"418"],"LB":["ביירות","Beirut",33.89,35.5,["ערבית"],["Arabic"],["לירה לבנונית"],["Lebanese Pound"],"422"],"MY":["קואלה לומפור","Kuala Lumpur",3.14,101.69,["מלאית"],["Malay"],["רינגיט מלזי"],["Malaysian Ringgit"],"458"],"MV":["מאלה","Malé",4.18,73.51,["דיבהי"],["Divehi"],["רופיה מלדיבית"],["Maldivian Rufiyaa"],"462"],"MN":["אולן בטור","Ulaanbaatar",47.89,106.91,["מונגולית"],["Mongolian"],["טוגרוג מונגולי"],["Mongolian Tugrik"],"496"],"MM":["נייפידו","Naypyidaw",19.76,96.08,["בורמזית"],["Burmese"],["קיאט מיאנמרי"],["Myanmar Kyat"],"104"],"NP":["קטמנדו","Kathmandu",27.72,85.32,["נפאלית"],["Nepali"],["רופי נפאלי"],["Nepalese Rupee"],"524"],"OM":["מוסקט","Muscat",23.59,58.41,["ערבית"],["Arabic"],["ריאל עומאני"],["Omani Rial"],"512"],"PK":["איסלאמאבאד","Islamabad",33.68,73.05,["אורדו","אנגלית"],["Urdu","English"],["רופי פקיסטני"],["Pakistani Rupee"],"586"],"PH":["מנילה","Manila",14.6,120.98,["אנגלית","פיליפינית"],["English","Filipino"],["פסו פיליפיני"],["Philippine Peso"],"608"],"QA":["דוחה","Doha",25.29,51.53,["ערבית"],["Arabic"],["ריאל קטארי"],["Qatari Riyal"],"634"],"SA":["ריאד","Riyadh",24.71,46.68,["ערבית"],["Arabic"],["ריאל סעודי"],["Saudi Riyal"],"682"],"SG":["סינגפור","Singapore",1.29,103.85,["אנגלית","סינית","מלאית"],["English","Chinese","Malay"],["דולר סינגפורי"],["Singapore Dollar"],"702"],"LK":["סרי ג׳איוורדנפורה קוטה","Sri Jayawardenepura Kotte",6.89,79.9,["סינהלה","טמילית"],["Sinhala","Tamil"],["רופי סרי לנקי"],["Sri Lankan Rupee"],"144"],"SY":["דמשק","Damascus",33.51,36.29,["ערבית"],["Arabic"],["לירה סורית"],["Syrian Pound"],"760"],"TJ":["דושנבה","Dushanbe",38.56,68.79,["טג׳יקית"],["Tajik"],["סומוני טג׳יקיסטני"],["Tajikistani Somoni"],"762"],"TH":["בנגקוק","Bangkok",13.76,100.5,["תאית"],["Thai"],["בהט תאילנדי"],["Thai Baht"],"764"],"TL":["דילי","Dili",-8.56,125.57,["טטום","פורטוגזית"],["Tetum","Portuguese"],["דולר אמריקאי"],["US Dollar"],"626"],"TR":["אנקרה","Ankara",39.93,32.86,["טורקית"],["Turkish"],["לירה טורקית"],["Turkish Lira"],"792"],"TM":["אשגבט","Ashgabat",37.96,58.33,["טורקמנית"],["Turkmen"],["מאנאט טורקמני"],["Turkmenistani Manat"],"795"],"AE":["אבו דאבי","Abu Dhabi",24.45,54.38,["ערבית"],["Arabic"],["דירהם של איחוד הנסיכויות הערביות"],["United Arab Emirates Dirham"],"784"],"UZ":["טשקנט","Tashkent",41.3,69.24,["אוזבקית"],["Uzbek"],["סום אוזבקי"],["Uzbekistani Som"],"860"],"VN":["האנוי","Hanoi",21.03,105.85,["וייטנאמית"],["Vietnamese"],["דונג וייטנאמי"],["Vietnamese Dong"],"704"],"YE":["צנעא","Sanaa",15.37,44.19,["ערבית"],["Arabic"],["ריאל תימני"],["Yemeni Rial"],"887"],"DZ":["אלג׳יר","Algiers",36.75,3.06,["ערבית","צרפתית"],["Arabic","French"],["דינר אלג׳ירי"],["Algerian Dinar"],"012"],"AO":["לואנדה","Luanda",-8.84,13.23,["פורטוגזית"],["Portuguese"],["קואנזה אנגולי"],["Angolan Kwanza"],"024"],"BJ":["פורטו נובו","Porto-Novo",6.5,2.6,["צרפתית"],["French"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"204"],"BW":["גבורונה","Gaborone",-24.63,25.92,["אנגלית","סוואנה"],["English","Tswana"],["פולה בוטסואני"],["Botswana Pula"],"072"],"BF":["ואגאדוגו","Ouagadougou",12.37,-1.52,["צרפתית"],["French"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"854"],"BI":["גיטגה","Gitega",-3.43,29.93,["קירונדי","צרפתית","אנגלית"],["Rundi","French","English"],["פרנק בורונדי"],["Burundian Franc"],"108"],"CV":["פראיה","Praia",14.93,-23.51,["פורטוגזית"],["Portuguese"],["אסקודו כף ורדה"],["Cape Verdean Escudo"],"132"],"CM":["יאונדה","Yaoundé",3.85,11.5,["צרפתית","אנגלית"],["French","English"],["פרנק CFA מרכז אפריקני"],["Central African CFA Franc"],"120"],"CF":["בנגי","Bangui",4.39,18.56,["סנגו","צרפתית"],["Sango","French"],["פרנק CFA מרכז אפריקני"],["Central African CFA Franc"],"140"],"TD":["נג׳מנה","N'Djamena",12.13,15.06,["ערבית","צרפתית"],["Arabic","French"],["פרנק CFA מרכז אפריקני"],["Central African CFA Franc"],"148"],"KM":["מורוני","Moroni",-11.7,43.26,["ערבית","צרפתית"],["Arabic","French"],["פרנק קומורואי"],["Comorian Franc"],"174"],"CG":["ברזוויל","Brazzaville",-4.27,15.28,["צרפתית"],["French"],["פרנק CFA מרכז אפריקני"],["Central African CFA Franc"],"178"],"CD":["קינשאסה","Kinshasa",-4.44,15.27,["צרפתית"],["French"],["פרנק קונגולזי"],["Congolese Franc"],"180"],"CI":["יאמוסוקרו","Yamoussoukro",6.83,-5.29,["צרפתית"],["French"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"384"],"DJ":["ג׳יבוטי","Djibouti",11.59,43.15,["צרפתית","ערבית"],["French","Arabic"],["פרנק ג׳יבוטי"],["Djiboutian Franc"],"262"],"EG":["קהיר","Cairo",30.04,31.24,["ערבית"],["Arabic"],["לירה מצרית"],["Egyptian Pound"],"818"],"GQ":["מלבו","Malabo",3.75,8.78,["ספרדית","צרפתית","פורטוגזית"],["Spanish","French","Portuguese"],["פרנק CFA מרכז אפריקני"],["Central African CFA Franc"],"226"],"ER":["אסמרה","Asmara",15.32,38.93,["תיגרינית","אנגלית","ערבית"],["Tigrinya","English","Arabic"],["נאקפה אריתראי"],["Eritrean Nakfa"],"232"],"SZ":["מבבנה","Mbabane",-26.31,31.14,["אנגלית","סאווזי"],["English","Swati"],["לילנגני סווזילנדי"],["Swazi Lilangeni"],"748"],"ET":["אדיס אבבה","Addis Ababa",9.03,38.74,["אמהרית"],["Amharic"],["ביר אתיופי"],["Ethiopian Birr"],"231"],"GA":["ליברוויל","Libreville",0.42,9.47,["צרפתית"],["French"],["פרנק CFA מרכז אפריקני"],["Central African CFA Franc"],"266"],"GM":["בנג׳ול","Banjul",13.45,-16.58,["אנגלית"],["English"],["דלסי גמבי"],["Gambian Dalasi"],"270"],"GH":["אקרה","Accra",5.6,-0.19,["אנגלית"],["English"],["סדי גאני"],["Ghanaian Cedi"],"288"],"GN":["קונקרי","Conakry",9.64,-13.58,["צרפתית"],["French"],["פרנק גינאי"],["Guinean Franc"],"324"],"GW":["ביסאו","Bissau",11.86,-15.6,["פורטוגזית"],["Portuguese"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"624"],"KE":["ניירובי","Nairobi",-1.29,36.82,["סווהילי","אנגלית"],["Swahili","English"],["שילינג קנייתי"],["Kenyan Shilling"],"404"],"LS":["מסרו","Maseru",-29.31,27.48,["סותו דרומית","אנגלית"],["Southern Sotho","English"],["ראנד דרום אפריקאי","לוטי לסותי"],["South African Rand","Lesotho Loti"],"426"],"LR":["מונרוביה","Monrovia",6.3,-10.8,["אנגלית"],["English"],["דולר ליברי"],["Liberian Dollar"],"430"],"LY":["טריפולי","Tripoli",32.89,13.19,["ערבית"],["Arabic"],["דינר לובי"],["Libyan Dinar"],"434"],"MG":["אנטננריבו","Antananarivo",-18.88,47.51,["מלגשית","צרפתית","אנגלית"],["Malagasy","French","English"],["אריארי מלגשי"],["Malagasy Ariary"],"450"],"MW":["לילונגווה","Lilongwe",-13.96,33.77,["ניאנג׳ה","אנגלית"],["Nyanja","English"],["קואצ׳ה מלאווי"],["Malawian Kwacha"],"454"],"ML":["במאקו","Bamako",12.64,-8.0,["צרפתית"],["French"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"466"],"MR":["נואקשוט","Nouakchott",18.08,-15.98,["ערבית"],["Arabic"],["אואוגויה מאוריטני"],["Mauritanian Ouguiya"],"478"],"MU":["פורט לואי","Port Louis",-20.16,57.5,["צרפתית","אנגלית"],["French","English"],["רופי מאוריציאני"],["Mauritian Rupee"],"480"],"MA":["רבאט","Rabat",34.02,-6.83,["ערבית","צרפתית","תמאזיגת של מרכז מרוקו"],["Arabic","French","Central Atlas Tamazight"],["דירהם מרוקאי"],["Moroccan Dirham"],"504"],"MZ":["מאפוטו","Maputo",-25.97,32.57,["פורטוגזית"],["Portuguese"],["מטיקל מוזמביקי"],["Mozambican Metical"],"508"],"NA":["וינדהוק","Windhoek",-22.56,17.08,["אנגלית"],["English"],["ראנד דרום אפריקאי","דולר נמיבי"],["South African Rand","Namibian Dollar"],"516"],"NE":["ניאמיי","Niamey",13.51,2.11,["צרפתית"],["French"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"562"],"NG":["אבוג׳ה","Abuja",9.08,7.4,["אנגלית","יורובה"],["English","Yoruba"],["נאירה ניגרי"],["Nigerian Naira"],"566"],"RW":["קיגאלי","Kigali",-1.94,30.06,["קנירואנדית","אנגלית","צרפתית"],["Kinyarwanda","English","French"],["פרנק רואנדי"],["Rwandan Franc"],"646"],"ST":["סאו טומה","São Tomé",0.34,6.73,["פורטוגזית"],["Portuguese"],["דוברה של סאו טומה ופרינסיפה"],["São Tomé and Príncipe Dobra"],"678"],"SN":["דקאר","Dakar",14.72,-17.47,["וולוף","צרפתית"],["Wolof","French"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"686"],"SC":["ויקטוריה","Victoria",-4.62,55.45,["צרפתית","אנגלית"],["French","English"],["רופי סיישלי"],["Seychellois Rupee"],"690"],"SL":["פריטאון","Freetown",8.48,-13.23,["אנגלית"],["English"],["ליאון סיירה לאוני"],["Sierra Leonean Leone"],"694"],"SO":["מוגדישו","Mogadishu",2.05,45.32,["סומלית","ערבית"],["Somali","Arabic"],["שילינג סומלי"],["Somali Shilling"],"706"],"ZA":["פרטוריה","Pretoria",-25.75,28.19,["אנגלית"],["English"],["ראנד דרום אפריקאי"],["South African Rand"],"710"],"SS":["ג׳ובה","Juba",4.85,31.58,["אנגלית"],["English"],["לירה דרום-סודנית"],["South Sudanese Pound"],"728"],"SD":["חרטום","Khartoum",15.5,32.56,["אנגלית","ערבית"],["English","Arabic"],["לירה סודנית"],["Sudanese Pound"],"729"],"TZ":["דודומה","Dodoma",-6.16,35.75,["סווהילי","אנגלית"],["Swahili","English"],["שילינג טנזני"],["Tanzanian Shilling"],"834"],"TG":["לומה","Lomé",6.13,1.22,["צרפתית"],["French"],["פרנק CFA מערב אפריקני"],["West African CFA Franc"],"768"],"TN":["תוניס","Tunis",36.81,10.18,["ערבית","צרפתית"],["Arabic","French"],["דינר תוניסאי"],["Tunisian Dinar"],"788"],"UG":["קמפלה","Kampala",0.35,32.58,["סווהילי","אנגלית"],["Swahili","English"],["שילינג אוגנדי"],["Ugandan Shilling"],"800"],"ZM":["לוסקה","Lusaka",-15.39,28.32,["אנגלית"],["English"],["קוואצ׳ה זמבי"],["Zambian Kwacha"],"894"],"ZW":["הרארה","Harare",-17.83,31.05,["שונה","אנגלית","נדבלה צפונית"],["Shona","English","North Ndebele"],["זהב זימבבואה (ZiG)","דולר אמריקאי"],["Zimbabwe Gold (ZiG)","US Dollar"],"716"],"AG":["סנט ג׳ונס","Saint John's",17.12,-61.85,["אנגלית"],["English"],["דולר מזרח קריבי"],["East Caribbean Dollar"],"028"],"AR":["בואנוס איירס","Buenos Aires",-34.6,-58.38,["ספרדית"],["Spanish"],["פסו ארגנטינאי"],["Argentine Peso"],"032"],"BS":["נסאו","Nassau",25.05,-77.35,["אנגלית"],["English"],["דולר בהאמי"],["Bahamian Dollar"],"044"],"BB":["ברידג׳טאון","Bridgetown",13.1,-59.62,["אנגלית"],["English"],["דולר ברבדיאני"],["Barbadian Dollar"],"052"],"BZ":["בלמופן","Belmopan",17.25,-88.77,["אנגלית"],["English"],["דולר בליזי"],["Belize Dollar"],"084"],"BO":["סוקרה","Sucre",-19.03,-65.26,["ספרדית","קצ׳ואה","איימארית"],["Spanish","Quechua","Aymara"],["בוליביאנו"],["Bolivian Boliviano"],"068"],"BR":["ברזיליה","Brasília",-15.79,-47.88,["פורטוגזית"],["Portuguese"],["ריאל ברזילאי"],["Brazilian Real"],"076"],"CA":["אוטווה","Ottawa",45.42,-75.7,["אנגלית","צרפתית"],["English","French"],["דולר קנדי"],["Canadian Dollar"],"124"],"CL":["סנטיאגו","Santiago",-33.45,-70.67,["ספרדית"],["Spanish"],["פסו צ׳ילאני"],["Chilean Peso"],"152"],"CO":["בוגוטה","Bogotá",4.71,-74.07,["ספרדית"],["Spanish"],["פסו קולומביאני"],["Colombian Peso"],"170"],"CR":["סן חוסה","San José",9.93,-84.08,["ספרדית"],["Spanish"],["קולון קוסטה־ריקני"],["Costa Rican Colón"],"188"],"CU":["הוואנה","Havana",23.11,-82.37,["ספרדית"],["Spanish"],["פסו קובני"],["Cuban Peso"],"192"],"DM":["רוזו","Roseau",15.3,-61.39,["אנגלית"],["English"],["דולר מזרח קריבי"],["East Caribbean Dollar"],"212"],"DO":["סנטו דומינגו","Santo Domingo",18.49,-69.93,["ספרדית"],["Spanish"],["פסו דומיניקני"],["Dominican Peso"],"214"],"EC":["קיטו","Quito",-0.18,-78.47,["ספרדית","קצ׳ואה"],["Spanish","Quechua"],["דולר אמריקאי"],["US Dollar"],"218"],"SV":["סן סלבדור","San Salvador",13.69,-89.22,["ספרדית"],["Spanish"],["דולר אמריקאי"],["US Dollar"],"222"],"GD":["סנט ג׳ורג׳ס","St. George's",12.06,-61.75,["אנגלית"],["English"],["דולר מזרח קריבי"],["East Caribbean Dollar"],"308"],"GT":["גואטמלה סיטי","Guatemala City",14.63,-90.51,["ספרדית"],["Spanish"],["קצאל גואטמלי"],["Guatemalan Quetzal"],"320"],"GY":["ג׳ורג׳טאון","Georgetown",6.8,-58.16,["אנגלית"],["English"],["דולר גיאני"],["Guyanese Dollar"],"328"],"HT":["פורט או פרנס","Port-au-Prince",18.59,-72.31,["קריאולית (האיטי)","צרפתית"],["Haitian Creole","French"],["גורד האיטי","דולר אמריקאי"],["Haitian Gourde","US Dollar"],"332"],"HN":["טגוסיגלפה","Tegucigalpa",14.07,-87.19,["ספרדית"],["Spanish"],["למפירה הונדורי"],["Honduran Lempira"],"340"],"JM":["קינגסטון","Kingston",18.02,-76.8,["אנגלית"],["English"],["דולר ג׳מייקני"],["Jamaican Dollar"],"388"],"MX":["מקסיקו סיטי","Mexico City",19.43,-99.13,["ספרדית"],["Spanish"],["פסו מקסיקני"],["Mexican Peso"],"484"],"NI":["מנגואה","Managua",12.11,-86.24,["ספרדית"],["Spanish"],["קורדובה ניקרגואה"],["Nicaraguan Córdoba"],"558"],"PA":["פנמה סיטי","Panama City",8.98,-79.52,["ספרדית"],["Spanish"],["בלבואה פנמי","דולר אמריקאי"],["Panamanian Balboa","US Dollar"],"591"],"PY":["אסונסיון","Asunción",-25.26,-57.58,["גוארני","ספרדית"],["Guarani","Spanish"],["גוארני פרגוואי"],["Paraguayan Guarani"],"600"],"PE":["לימה","Lima",-12.05,-77.04,["ספרדית","קצ׳ואה"],["Spanish","Quechua"],["סול פרואני"],["Peruvian Sol"],"604"],"KN":["בסטר","Basseterre",17.3,-62.72,["אנגלית"],["English"],["דולר מזרח קריבי"],["East Caribbean Dollar"],"659"],"LC":["קסטרי","Castries",14.01,-60.99,["אנגלית"],["English"],["דולר מזרח קריבי"],["East Caribbean Dollar"],"662"],"VC":["קינגסטאון","Kingstown",13.16,-61.23,["אנגלית"],["English"],["דולר מזרח קריבי"],["East Caribbean Dollar"],"670"],"SR":["פרמריבו","Paramaribo",5.85,-55.2,["הולנדית"],["Dutch"],["דולר סורינאמי"],["Surinamese Dollar"],"740"],"TT":["פורט אוף ספיין","Port of Spain",10.65,-61.51,["אנגלית"],["English"],["דולר טרינידדי"],["Trinidad and Tobago Dollar"],"780"],"US":["וושינגטון די. סי.","Washington, D.C.",38.9,-77.04,["אנגלית"],["English"],["דולר אמריקאי"],["US Dollar"],"840"],"UY":["מונטווידאו","Montevideo",-34.9,-56.16,["ספרדית"],["Spanish"],["פסו אורוגוואי"],["Uruguayan Peso"],"858"],"VE":["קראקס","Caracas",10.48,-66.9,["ספרדית"],["Spanish"],["בוליבר ונצואלי"],["Venezuelan Bolívar"],"862"],"AU":["קנברה","Canberra",-35.28,149.13,["אנגלית"],["English"],["דולר אוסטרלי"],["Australian Dollar"],"036"],"FJ":["סובה","Suva",-18.14,178.44,["אנגלית","הינדית פיג׳ית","פיג׳ית"],["English","Fiji Hindi","Fijian"],["דולר פיג׳י"],["Fijian Dollar"],"242"],"KI":["טאראווה","Tarawa",1.33,172.98,["אנגלית","קיריבטית"],["English","Gilbertese"],["דולר אוסטרלי"],["Australian Dollar"],"296"],"MH":["מאג׳ורו","Majuro",7.09,171.38,["אנגלית","מרשלית"],["English","Marshallese"],["דולר אמריקאי"],["US Dollar"],"584"],"FM":["פאליקיר","Palikir",6.92,158.16,["אנגלית"],["English"],["דולר אמריקאי"],["US Dollar"],"583"],"NR":["ירן","Yaren",-0.55,166.92,["אנגלית","נאורית"],["English","Nauru"],["דולר אוסטרלי"],["Australian Dollar"],"520"],"NZ":["ולינגטון","Wellington",-41.29,174.78,["אנגלית","מאורית"],["English","Māori"],["דולר ניו זילנדי"],["New Zealand Dollar"],"554"],"PW":["נגרולמוד","Ngerulmud",7.5,134.62,["פלוואן","אנגלית"],["Palauan","English"],["דולר אמריקאי"],["US Dollar"],"585"],"PG":["פורט מורסבי","Port Moresby",-9.44,147.18,["טוק פיסין","אנגלית","הירי מוטו"],["Tok Pisin","English","Hiri Motu"],["קינה של פפואה גינאה החדשה"],["Papua New Guinean Kina"],"598"],"WS":["אפיה","Apia",-13.83,-171.77,["סמואית","אנגלית"],["Samoan","English"],["טאלה סמואי"],["Samoan Tala"],"882"],"SB":["הוניארה","Honiara",-9.43,159.95,["אנגלית"],["English"],["דולר איי שלמה"],["Solomon Islands Dollar"],"090"],"TO":["נוקואלופה","Nukuʻalofa",-21.14,-175.2,["טונגאית","אנגלית"],["Tongan","English"],["פאנגה טונגי"],["Tongan Paʻanga"],"776"],"TV":["פונפוטי","Funafuti",-8.52,179.2,["טובאלו","אנגלית"],["Tuvalu","English"],["דולר אוסטרלי"],["Australian Dollar"],"798"],"VU":["פורט וילה","Port Vila",-17.73,168.32,["ביסלמה","אנגלית","צרפתית"],["Bislama","English","French"],["ואטו של ונואטו"],["Vanuatu Vatu"],"548"]};
+// population: World Bank SP.POP.TOTL, 2025 values (api.worldbank.org, data updated 2026-11-11); Vatican City: Wikidata Q237 P1082 (2024-12-31).
+// area (km²) and land borders: mledoze/countries v5.1.0 (npm world-countries). Borders list only countries in this game; French Guiana counted as France; Sri Lanka–India removed (no land border). Downloaded 2026-11-28.
+const EXTRA={"AL":[2349580,28748,"ME GR MK"],"AD":[82904,468,"FR ES"],"AT":[9208163,83871,"CZ DE HU IT LI SK SI CH"],"BY":[9085991,207600,"LV LT PL RU UA"],"BE":[11941781,30528,"FR DE LU NL"],"BA":[3140095,51209,"HR ME RS"],"BG":[6433302,110879,"GR MK RO RS TR"],"HR":[3876200,56594,"BA HU ME RS SI"],"CY":[1370754,9251,""],"CZ":[10886878,78865,"AT DE PL SK"],"DK":[6009169,43094,"DE"],"EE":[1366475,45227,"LV RU"],"FI":[5646436,338424,"NO SE RU"],"FR":[68720337,551695,"AD BE DE IT LU MC ES CH BR SR"],"DE":[83491249,357114,"AT BE CZ DK FR LU NL PL CH"],"GR":[10413962,131990,"AL BG TR MK"],"HU":[9514251,93028,"AT HR RO RS SK SI UA"],"IS":[392404,103000,""],"IE":[5484367,70273,"GB"],"IT":[58915656,301336,"AT FR SM SI CH VA"],"LV":[1847785,64559,"BY EE LT RU"],"LI":[41024,160,"AT CH"],"LT":[2888774,65300,"BY LV PL RU"],"LU":[686970,2586,"BE FR DE"],"MT":[579704,316,""],"MD":[2360527,33846,"RO UA"],"MC":[38341,2.02,"FR"],"ME":[623129,13812,"AL BA HR RS"],"NL":[18087633,41850,"BE DE"],"MK":[1820909,25713,"AL BG GR RS"],"NO":[5610870,323802,"FI SE RU"],"PL":[36435861,312679,"BY CZ DE LT RU SK UA"],"PT":[10804871,92090,"ES"],"RO":[19020271,238391,"BG HU MD RS UA"],"RU":[143513328,17098242,"AZ BY CN EE FI GE KZ KP LV LT MN NO PL UA"],"SM":[34109,61,"IT"],"RS":[6549143,88361,"BA BG HR HU MK ME RO"],"SK":[5413813,49037,"AT CZ HU PL UA"],"SI":[2130986,20273,"AT HR IT HU"],"ES":[49355143,505992,"AD FR PT MA"],"SE":[10596620,450295,"FI NO"],"CH":[9092436,41284,"AT FR IT LI DE"],"UA":[38980376,603500,"BY HU MD PL RO RU SK"],"GB":[69487000,242900,"IE"],"VA":[949,0.44,"IT"],"AF":[43844111,652230,"IR PK TM UZ TJ CN"],"AM":[3086700,29743,"AZ GE IR TR"],"AZ":[10246996,86600,"AM GE IR RU TR"],"BH":[1600366,765,""],"BD":[175686899,147570,"MM IN"],"BT":[796682,38394,"CN IN"],"BN":[466330,5765,"MY"],"KH":[17847982,181035,"LA TH VN"],"CN":[1406585000,9706961,"AF BT MM IN KZ NP KP KG LA MN PK RU TJ VN"],"GE":[3935766,69700,"AM AZ RU TR"],"IN":[1463865525,3287590,"BD BT MM CN NP PK"],"ID":[285721236,1904569,"TL MY PG"],"IR":[92417681,1648195,"AF AM AZ IQ PK TR TM"],"IQ":[47020774,438317,"IR JO KW SA SY TR"],"IL":[10122800,20770,"EG JO LB SY"],"JP":[123366734,377930,""],"JO":[11520684,89342,"IQ IL SA SY"],"KZ":[20843754,2724900,"CN KG RU TM UZ"],"KP":[26571036,120538,"CN KR RU"],"KR":[51684564,100210,"KP"],"KW":[4865298,17818,"IQ SA"],"KG":[7343064,199951,"CN KZ TJ UZ"],"LA":[7873046,236800,"MM KH CN TH VN"],"LB":[5849421,10452,"IL SY"],"MY":[35977838,330803,"BN ID TH"],"MV":[529676,300,""],"MN":[3568978,1564110,"CN RU"],"MM":[54850648,676578,"BD CN IN LA TH"],"NP":[29618118,147181,"CN IN"],"OM":[5494691,309500,"SA AE YE"],"PK":[255219554,881912,"AF CN IN IR"],"PH":[116786962,342353,""],"QA":[2972215,11586,"SA"],"SA":[36973555,2149690,"IQ JO KW OM QA AE YE"],"SG":[6111175,710,""],"LK":[21756000,65610,""],"SY":[25620427,185180,"IQ IL JO LB TR"],"TJ":[10786734,143100,"AF CN KG UZ"],"TH":[71619863,513120,"MM KH LA MY"],"TL":[1418517,14874,"ID"],"TR":[85878556,783562,"AM AZ BG GE GR IR IQ SY"],"TM":[7618847,488100,"AF IR KZ UZ"],"AE":[11513149,83600,"OM SA"],"UZ":[37053428,447400,"AF KZ KG TJ TM"],"VN":[101598527,331212,"KH CN LA"],"YE":[41773878,527968,"OM SA"],"DZ":[47435312,2381741,"TN LY NE MR ML MA"],"AO":[39040039,1246700,"CG CD ZM NA"],"BJ":[14814460,112622,"BF NE NG TG"],"BW":[2562122,582000,"NA ZA ZM ZW"],"BF":[24074580,272967,"BJ CI GH ML NE TG"],"BI":[14390003,27834,"CD RW TZ"],"CV":[527326,4033,""],"CM":[29879337,475442,"CF TD CG GQ GA NG"],"CF":[5513282,622984,"CM TD CD CG SS SD"],"TD":[21003705,1284000,"CM CF LY NE NG SD"],"KM":[882847,1862,""],"CG":[6484437,342000,"AO CM CF CD GA"],"CD":[112832473,2344858,"AO BI CF CG RW SS TZ UG ZM"],"CI":[32711547,322463,"BF GH GN LR ML"],"DJ":[1184076,23200,"ER ET SO"],"EG":[118365995,1002450,"IL LY SD"],"GQ":[1938431,28051,"CM GA"],"ER":[3607003,117600,"DJ ET SD"],"SZ":[1256174,17364,"MZ ZA"],"ET":[135472051,1104300,"DJ ER KE SO SS SD"],"GA":[2593130,267668,"CM CG GQ"],"GM":[2822093,10689,"SN"],"GH":[35064272,238533,"BF CI TG"],"GN":[15099727,245857,"CI GW LR ML SN SL"],"GW":[2249515,36125,"GN SN"],"KE":[57532493,580367,"ET SO SS TZ UG"],"LS":[2363325,30355,"ZA"],"LR":[5731206,111369,"GN CI SL"],"LY":[7458555,1759540,"DZ TD EG NE SD TN"],"MG":[32740678,587041,""],"MW":[22216120,118484,"MZ TZ ZM"],"ML":[25198821,1240192,"DZ BF GN CI MR NE SN"],"MR":[5315065,1030700,"DZ ML SN"],"MU":[1243741,2040,""],"MA":[38430770,446550,"DZ ES"],"MZ":[35631653,801590,"MW ZA SZ TZ ZM ZW"],"NA":[3092816,825615,"AO BW ZA ZM"],"NE":[27917831,1267000,"DZ BJ BF TD LY ML NG"],"NG":[237527782,923768,"BJ CM TD NE"],"RW":[14569341,26338,"BI CD TZ UG"],"ST":[240254,964,""],"SN":[18931966,196722,"GM GN GW ML MR"],"SC":[122730,452,""],"SL":[8819794,71740,"GN LR"],"SO":[19654739,637657,"DJ ET KE"],"ZA":[64747319,1221037,"BW LS MZ NA SZ ZW"],"SS":[12188788,619745,"CF CD ET KE SD UG"],"SD":[51662147,1886068,"CF TD EG ER ET LY SS"],"TZ":[70545865,945087,"BI CD KE MW MZ RW UG ZM"],"TG":[8591626,56785,"BJ BF GH"],"TN":[12348573,163610,"DZ LY"],"UG":[51384894,241550,"CD KE RW SS TZ"],"ZM":[21913874,752612,"AO BW CD MW MZ NA TZ ZW"],"ZW":[16950795,390757,"BW MZ ZA ZM"],"AG":[94209,442,""],"AR":[45851378,2780400,"BO BR CL PY UY"],"BS":[403033,13943,""],"BB":[282623,430,""],"BZ":[422924,22966,"GT MX"],"BO":[12581843,1098581,"AR BR CL PY PE"],"BR":[212812405,8515767,"AR BO CO GY PY PE SR UY VE FR"],"CA":[41651653,9984670,"US"],"CL":[19859921,756102,"AR BO PE"],"CO":[53425635,1141748,"BR EC PA PE VE"],"CR":[5152950,51100,"NI PA"],"CU":[10937203,109884,""],"DM":[65871,751,""],"DO":[11520487,48671,"HT"],"EC":[18289896,276841,"CO PE"],"SV":[6365503,21041,"GT HN"],"GD":[117303,344,""],"GT":[18687881,108889,"BZ SV HN MX"],"GY":[835986,214969,"BR SR VE"],"HT":[11906095,27750,"DO"],"HN":[11005850,112492,"GT SV NI"],"JM":[2837077,10991,""],"MX":[131946900,1964375,"BZ GT US"],"NI":[7007502,130373,"CR HN"],"PA":[4571189,75417,"CO CR"],"PY":[7013078,406752,"AR BO BR"],"PE":[34576665,1285216,"BO BR CL CO EC"],"KN":[46922,261,""],"LC":[180149,616,""],"VC":[99924,389,""],"SR":[639850,163820,"BR GY FR"],"TT":[1367764,5130,""],"US":[341784857,9372610,"CA MX"],"UY":[3384688,181034,"AR BR"],"VE":[28516896,916445,"BR CO GY"],"AU":[27614411,7692024,""],"FJ":[933154,18272,""],"KI":[136488,811,""],"MH":[36282,181,""],"FM":[113683,702,""],"NR":[12025,21,""],"NZ":[5324700,270467,""],"PW":[17663,459,""],"PG":[10762817,462840,"ID"],"WS":[219306,2842,""],"SB":[838645,28896,""],"TO":[103742,747,""],"TV":[9492,26,""],"VU":[335169,12189,""]};
+const T={
+ he:{title:"חידון דגלי העולם",sub:"כמה דגלים אתם מכירים? מופיע דגל, יש ארבע תשובות, ורק אחת נכונה.",regionH:"בחרו אזור",lenH:"כמה שאלות?",
+  go:"יאללה, מתחילים!",goLearn:"ללמוד את הדגלים",home:"ראשי",q:"שאלה",score:"ניקוד",streak:"רצף",ask:"של איזו מדינה הדגל הזה?",
+  hint:"אפשר לענות גם במקשים 1–4, ולהמשיך עם Enter. עם החצים אפשר לחזור לשאלות קודמות, לאפס ולשאול חבר, בלי שזה ישנה את הניקוד.",again:"עוד משחק",retry:"תרגול הטעויות",missH:"הדגלים שכדאי לחזור עליהם",
+  learnT:"לומדים דגלים",learnSub:"כל הדגלים עם השמות שלהם, לפי יבשות. מרגישים מוכנים? שחקו על יבשת אחת.",
+  reg:["כל העולם","אירופה","אסיה","אפריקה","אמריקה","אוקיאניה"],all:"כל הדגלים",willBe:(n,r)=>`במשחק יהיו ${n} שאלות · ${r}`,
+  ok:"נכון!",run:n=>"רצף של "+n+"!",bad:n=>"לא נכון, זה הדגל של "+n,next:"הדגל הבא",results:"לתוצאות",
+  t100:"מושלם! אלופי הדגלים",t80:"כל הכבוד!",t50:"יפה מאוד, ממשיכים להתאמן",t0:"התחלה טובה, עוד סיבוב?",
+  sum:(s,n,b)=>`ענית נכון על ${s} מתוך ${n} · הרצף הארוך ביותר: ${b}`,rec:" · שיא חדש!",best:p=>` · השיא שלך: ${p}%`,chose:"בחרת: ",flag:"דגל",
+  friend:"לאפס ולשאול חבר",prev:"לשאלה הקודמת",fwd:"לשאלה הבאה",backNow:"חזרה לשאלה הנוכחית",youOk:"כאן ענית נכון",youBad:n=>"כאן טעית, זה הדגל של "+n,review:n=>"מצב צפייה בשאלה "+n+" · הניקוד לא משתנה",friendTurn:"תור החבר! התשובה שלו לא משנה את הניקוד",fOk:"החבר צדק!",fBad:n=>"גם הפעם לא, זה הדגל של "+n,
+  rights:"© 2026 BeamControl. כל הזכויות שמורות.",fCap:"בירה",fCont:"יבשת",fLang:"שפות",fMoney:"מטבע",fWhere:"איפה זה בעולם?",mapLoading:"טוענים מפה…",mastered:(n,t,r)=>`למדתם כבר ${n} מתוך ${t} דגלים · ${r}`,smart:"דגל נחשב נלמד אחרי שתי תשובות נכונות ברצף. דגלים שטעיתם בהם יחזרו יותר במשחקים הבאים.",sound:"צלילים",install:"להתקין את המשחק בטלפון או במחשב",installT:"התקנת המשחק",pc:"במחשב (Chrome או Edge): לוחצים על סמל ההתקנה בצד שורת הכתובת. במק (Safari): תפריט קובץ, ואז 'הוספה ל-Dock'.",ios:"באייפון (Safari): לוחצים על כפתור השיתוף, ואז על 'הוספה למסך הבית'.",android:"באנדרואיד (Chrome): לוחצים על התפריט ⋮, ואז על 'התקנת אפליקציה' או 'הוספה למסך הבית'.",close:"הבנתי",help1:"להוריד תשובה אחת",help2:"להשאיר 2 תשובות",helpLeft:n=>n===0?"נגמר":"נותרו "+n,strip:"הדגלים שעברתם במשחק הזה",goQ:n=>"חזרה לשאלה "+n,cheers:["מעולה!","בול!","אלוף!","יופי!","נהדר!","כל הכבוד!","פגיעה!","מדויק!"],fire:n=>"רצף של "+n+"!",search:"חיפוש מדינה…",count:n=>n+" מדינות",quiz:"לשחק על היבשת הזו",none:"לא נמצאה מדינה בשם הזה",tts:"הקראה בקול",ttsOn:"הקראה בקול 🔊",sayAgain:"להקריא שוב",nums:["אחת","שתיים","שלוש","ארבע"],sayOk:n=>"נכון! זה הדגל של "+n+".",sayBad:n=>"לא נכון, זה הדגל של "+n+".",sayCap:c=>"הבירה היא "+c+".",ttsIsOn:"ההקראה פועלת",noTts:"הדפדפן הזה לא יודע להקריא בקול. נסו Chrome, Edge או Safari.",noHe:"לא מצאנו במכשיר הזה קול בעברית, ולכן ההקראה בעברית אולי לא תישמע.",noHeWin:" בווינדוס: הגדרות ← זמן ושפה ← דיבור ← הוספת קולות ← עברית, ואחר כך לפתוח מחדש את הדפדפן. אפשר גם לשחק בדפדפן Edge, שיש בו קול עברי מובנה.",noHeOther:" אפשר להוסיף קול עברי בהגדרות ההקראה (טקסט לדיבור) של המכשיר.",fPop:"אוכלוסייה",fArea:"שטח",fNei:"שכנות",noNei:"אין גבולות יבשתיים",gmaps:"לראות ב-Google Maps",wiki:"לקרוא עוד בוויקיפדיה",backQ:"לחזור לשאלה הזו",cardTip:"לחצו לפרטים על המדינה",about:"כ־",mil:"מיליון",bil:"מיליארד",thou:"אלף",km2:"קמ״ר",timerOn:"עם שעון ⏱",moreUp:n=>"↑ עוד "+n,moreDn:n=>"↓ עוד "+n,capL:"בירה: ",swTotal:"סה״כ",hsBtn:"🏆 שיאים",time:"זמן",tTotal:"זמן כולל",tAvg:"ממוצע לתשובה",tFast:"התשובה הכי מהירה",sec:"שנ׳",yourName:"איך קוראים לך?",saveHs:"שמור בטבלת השיאים",hsT:"🏆 טבלת השיאים",hsEmpty:"עדיין אין כאן שיאים. שחקו ותהיו הראשונים!",hsNot:"הפעם לא נכנסת לטופ 10. נסו שוב!",hsPlace:n=>["","מקום ראשון! 🥇","מקום שני! 🥈","מקום שלישי! 🥉"][n]||"נכנסת למקום "+n+" בטבלה!",hsSaved:"נשמר בטבלה",thisGame:"המשחק הזה",anon:"שחקן",qn:n=>n+" שאלות",sayEnd:(s,n)=>"ענית נכון על "+s+" מתוך "+n+".",sayTime:x=>"סיימת בזמן של "+x+".",sayPlace:n=>["","נכנסת למקום הראשון בטבלת השיאים!","נכנסת למקום השני בטבלת השיאים!","נכנסת למקום השלישי בטבלת השיאים!"][n]||"נכנסת למקום "+n+" בטבלת השיאים."},
+ en:{title:"World Flags Quiz",sub:"How many flags do you know? A flag appears, there are four answers, and only one is right.",regionH:"Choose a region",lenH:"How many questions?",
+  go:"Let's play!",goLearn:"Learn the flags",home:"Home",q:"Question",score:"Score",streak:"Streak",ask:"Which country does this flag belong to?",
+  hint:"You can also answer with keys 1–4 and continue with Enter. Use the arrows to go back, reset a question and ask a friend; it won't change your score.",again:"Play again",retry:"Practise my mistakes",missH:"Flags worth another look",
+  learnT:"Learn the flags",learnSub:"Every flag with its name, by region. Feeling ready? Play a single region.",
+  reg:["Whole world","Europe","Asia","Africa","Americas","Oceania"],all:"All flags",willBe:(n,r)=>`This game will have ${n} questions · ${r}`,
+  ok:"Correct!",run:n=>n+" in a row!",bad:n=>"Wrong, this is the flag of "+n,next:"Next flag",results:"See results",
+  t100:"Perfect! Flag champion",t80:"Well done!",t50:"Nice work, keep practising",t0:"Good start, another round?",
+  sum:(s,n,b)=>`You got ${s} out of ${n} right · Longest streak: ${b}`,rec:" · New record!",best:p=>` · Your best: ${p}%`,chose:"You chose: ",flag:"Flag",
+  friend:"Reset and ask a friend",prev:"Previous question",fwd:"Next question",backNow:"Back to current question",youOk:"You got this one right",youBad:n=>"You missed this one, it is the flag of "+n,review:n=>"Reviewing question "+n+" · score is not affected",friendTurn:"Friend's turn! Their answer won't change your score",fOk:"Your friend got it!",fBad:n=>"Not this time either, this is the flag of "+n,
+  rights:"© 2026 BeamControl. All rights reserved.",fCap:"Capital",fCont:"Region",fLang:"Languages",fMoney:"Currency",fWhere:"Where in the world?",mapLoading:"Loading map…",mastered:(n,t,r)=>`You have learned ${n} of ${t} flags · ${r}`,smart:"A flag counts as learned after two correct answers in a row. Flags you missed come back more often in later games.",sound:"Sounds",install:"Install the game on your phone or computer",installT:"Install the game",pc:"Computer (Chrome or Edge): click the install icon at the side of the address bar. Mac (Safari): File menu, then 'Add to Dock'.",ios:"iPhone (Safari): tap the Share button, then 'Add to Home Screen'.",android:"Android (Chrome): tap the ⋮ menu, then 'Install app' or 'Add to Home screen'.",close:"Got it",help1:"Remove one answer",help2:"Keep 2 answers",helpLeft:n=>n===0?"used up":n+" left",strip:"Flags in this game so far",goQ:n=>"Back to question "+n,cheers:["Great!","Spot on!","Champion!","Nice!","Brilliant!","Nailed it!","Bullseye!","Superb!"],fire:n=>n+" in a row!",search:"Search a country…",count:n=>n+" countries",quiz:"Quiz me on this region",none:"No country matches that name",tts:"Read aloud",ttsOn:"Read aloud 🔊",sayAgain:"Read again",nums:["One","Two","Three","Four"],sayOk:n=>"Correct! This is the flag of "+n+".",sayBad:n=>"Wrong, this is the flag of "+n+".",sayCap:c=>"The capital is "+c+".",ttsIsOn:"Read aloud is on",noTts:"This browser can't read aloud. Try Chrome, Edge or Safari.",noHe:"",noHeWin:"",noHeOther:"",fPop:"Population",fArea:"Area",fNei:"Neighbours",noNei:"No land borders",gmaps:"See on Google Maps",wiki:"Read more on Wikipedia",backQ:"Back to this question",cardTip:"Click for country details",about:"about ",mil:"million",bil:"billion",thou:"thousand",km2:"km²",timerOn:"Timer ⏱",moreUp:n=>"↑ "+n+" more",moreDn:n=>"↓ "+n+" more",capL:"Capital: ",swTotal:"Total",hsBtn:"🏆 Records",time:"Time",tTotal:"Total time",tAvg:"Average answer",tFast:"Fastest answer",sec:"s",yourName:"What's your name?",saveHs:"Save to the records",hsT:"🏆 High scores",hsEmpty:"No records here yet. Play and be the first!",hsNot:"Not in the top 10 this time. Try again!",hsPlace:n=>["","1st place! 🥇","2nd place! 🥈","3rd place! 🥉"][n]||"You made place "+n+"!",hsSaved:"Saved",thisGame:"This game",anon:"Player",qn:n=>n+" questions",sayEnd:(s,n)=>"You got "+s+" out of "+n+" right.",sayTime:x=>"You finished in "+x+".",sayPlace:n=>["","You made first place in the high scores!","You made second place in the high scores!","You made third place in the high scores!"][n]||"You made place "+n+" in the high scores."}};
+const REG=["all","eu","as","af","am","oc"];
+const RC={eu:"#2b7cff",as:"#ff5a47",af:"#f5a400",am:"#13945a",oc:"#14b4d4"};
+const LENS=[10,20,30,40,50,0];
+const poolOf=r=>r==="all"?C:C.filter(c=>c.reg===r);
+const effLen=()=>{const n=poolOf(opt.reg).length;return opt.len&&opt.len<n?opt.len:n};
+const C=DATA.map(([code,he,en,reg])=>({code,he,en,reg}));
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const saved=store.get("flagquiz-opt3")||store.get("flagquiz-opt2")||{};
+const opt={reg:REG.includes(saved.reg)?saved.reg:"all",len:LENS.includes(saved.len)?saved.len:40,lang:saved.lang==="en"?"en":"he",sound:saved.sound!==false,tts:saved.tts===true,timer:saved.timer!==false};
+const save=()=>store.set("flagquiz-opt3",opt);
+// smart repetition (Leitner boxes): missed flags drop to box 0 and come back more often
+const ST=store.get("flagquiz-stats")||{};
+const W=[8,5,3,1,.5,.3];
+const boxOf=c=>ST[c.code]==null?null:ST[c.code];
+const weight=c=>{const b=boxOf(c);return b==null?3:W[Math.min(b,5)]};
+const mastered=c=>(boxOf(c)??0)>=3;
+function learnt(c,ok){const b=boxOf(c);ST[c.code]=ok?Math.min((b??1)+1,5):0;store.set("flagquiz-stats",ST)}
+function pickWeighted(pool,n){return shuffle(pool.map(c=>({c,k:Math.pow(Math.random(),1/weight(c))})).sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.c))}
+// sounds, synthesised with Web Audio (no files)
+let AC=null;
+const SND={ok:[[523,0,.16],[659,.08,.16],[784,.16,.16],[1047,.24,.34]],bad:[[247,0,.2,"sine",.14],[196,.15,.32,"sine",.14]],
+ fire:[[523,0,.14],[659,.07,.14],[784,.14,.14],[1047,.21,.2],[784,.33,.12],[1047,.41,.14],[1319,.49,.5]],
+ end:[[392,0,.18],[523,.14,.18],[659,.28,.18],[784,.42,.3],[659,.62,.14],[784,.74,.6]]};
+function play(name){
+ if(!opt.sound)return;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  const t0=AC.currentTime+.01;
+  SND[name].forEach(([f,st,d,type,vol])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
+   g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(vol||.2,t0+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);
+   o.connect(g).connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.05)});
+ }catch(e){}
+}
+// read aloud with the browser's own voices (Web Speech API): no libraries, no audio files
+const SS=window.speechSynthesis||null;let VO=SS?SS.getVoices():[];const warned={};
+const SAYSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+function loadVoices(){VO=SS.getVoices();checkVoice()}
+if(SS){if(SS.addEventListener)SS.addEventListener("voiceschanged",loadVoices);else SS.onvoiceschanged=loadVoices}
+const vlang=v=>(v.lang||"").replace("_","-");
+function voiceFor(lang){const l=VO.filter(v=>(lang==="he"?/^(he|iw)\b/i:/^en\b/i).test(vlang(v)));return lang==="en"?(l.find(v=>/^en-US/i.test(vlang(v)))||l[0]):l[0]}
+const talking=()=>opt.tts&&SS&&(SS.speaking||SS.pending);
+function say(text){
+ if(!SS||!opt.tts||!text)return;
+ SS.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=opt.lang==="he"?"he-IL":"en-US";const v=voiceFor(opt.lang);if(v)u.voice=v;u.rate=.9;u.onend=u.onerror=()=>setTimeout(syncClock,0);SS.speak(u);
+}
+const capOf=c=>FACTS[c.code][opt.lang==="he"?0:1];
+// the question, then the answers with their numbers (answers removed by 50:50 are skipped)
+function sayQuestion(){
+ if(!opt.tts||!S||screen()!=="play")return;
+ const t=L(),c=S.qs[S.v],h=cur();
+ const rm=S.friend?[]:h.rm;
+ say(t.ask+" "+h.choices.map((x,i)=>rm.includes(i)?"":t.nums[i]+", "+nm(x)+".").filter(Boolean).join(" "));
+}
+function sayResult(ok,c){const t=L();say((ok?t.sayOk(nm(c)):t.sayBad(nm(c)))+" "+t.sayCap(capOf(c)))}
+function sayCountry(code){const t=L(),c=C.find(x=>x.code===code);if(c)say(nm(c)+". "+t.fCap+": "+capOf(c)+". "+t.fCont+": "+t.reg[REG.indexOf(c.reg)]+".")}
+function setTts(on){opt.tts=on;save();chips();if(!on){if(SS)SS.cancel();return}if(!SS)return toast(L().noTts);say(L().ttsIsOn);checkVoice()}
+function checkVoice(){
+ if(!opt.tts||!SS||!VO.length||opt.lang!=="he"||warned.he)return;
+ if(!voiceFor("he")){warned.he=1;const t=L();toast(t.noHe+(/Windows/.test(navigator.userAgent)?t.noHeWin:t.noHeOther))}
+}
+function toast(msg){$("toastT").textContent=msg;$("toast").classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.add("hide"),15000)}
+const L=()=>T[opt.lang],nm=c=>c[opt.lang];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let SVG=null,S=null;
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const emoji=c=>String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65));
+function flagNode(c){
+ if(SVG&&SVG[c.code]){const i=new Image();i.alt="";i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(SVG[c.code]);return i}
+ const s=document.createElement("span");s.className="emo";s.textContent=emoji(c.code);return s;
+}
+const screen=()=>document.body.dataset.s;
+function show(s){
+ if(S)clearTimeout(S.t);
+ if(SS)SS.cancel();
+ document.querySelectorAll(".flyer").forEach(e=>e.remove());
+ document.body.dataset.s=s;window.scrollTo({top:0});
+ syncClock();
+ if(s==="home"){renderMarquee();chips()}
+ if(s==="learn")renderLearn();
+}
+
+function applyLang(){
+ const h=document.documentElement;h.lang=opt.lang;h.dir=opt.lang==="he"?"rtl":"ltr";
+ document.title=L().title;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=L()[e.dataset.t]);
+ $("flag").setAttribute("aria-label",L().flag);
+ $("q").placeholder=L().search;$("q").setAttribute("aria-label",L().search);
+ $("mq").title=L().smart;$("mq").setAttribute("aria-label",L().smart);
+ chips();
+}
+function chips(){
+ const t=L();
+ $("langs").innerHTML=[["he","עב","עברית"],["en","EN","English"]].map(([k,l,a])=>`<button data-lang="${k}" lang="${k}" aria-label="${a}" aria-pressed="${opt.lang===k}">${l}</button>`).join("");
+ const rh=REG.map((k,i)=>{const n=k==="all"?C.length:C.filter(c=>c.reg===k).length;
+  return `<button class="chip" data-reg="${k}" aria-pressed="${opt.reg===k}">${t.reg[i]}<span class="n">${n}</span></button>`}).join("");
+ $("regions").innerHTML=rh;$("lregions").innerHTML=rh;
+ const pn=poolOf(opt.reg).length,eff=effLen();
+ $("lens").innerHTML=LENS.map(n=>{const on=n===0?eff===pn:n===eff,off=n!==0&&n>=pn;
+  return `<button class="chip len" data-len="${n}" aria-pressed="${on}"${off?" disabled":""}>${n===0?t.all+`<span class="n">${pn}</span>`:n}</button>`}).join("");
+ $("lenNote").textContent=t.willBe(eff,t.reg[REG.indexOf(opt.reg)]);
+ const pool=poolOf(opt.reg),m=pool.filter(mastered).length;
+ $("mbar").style.width=(m/pool.length*100)+"%";$("mtext").textContent=t.mastered(m,pool.length,t.reg[REG.indexOf(opt.reg)]);
+ $("snd").setAttribute("aria-pressed",opt.sound);$("snd").setAttribute("aria-label",t.sound);
+ $("tts").setAttribute("aria-pressed",opt.tts);$("tts").setAttribute("aria-label",t.tts);$("tts").title=t.tts;$("ttsHome").setAttribute("aria-pressed",opt.tts);$("timerHome").setAttribute("aria-pressed",opt.timer);
+ $("sayQ").setAttribute("aria-label",t.sayAgain);$("sayQ").title=t.sayAgain;document.body.classList.toggle("tts",opt.tts);
+}
+function renderMarquee(){
+ const pick=shuffle(C).slice(0,32),rows=[...$("marq").children],per=Math.floor(32/rows.length);
+ rows.forEach((tr,ri)=>{tr.innerHTML="";const list=pick.slice(ri*per,ri*per+per);
+  for(let k=0;k<2;k++)list.forEach(c=>{const d=document.createElement("span");d.className="mf";d.appendChild(flagNode(c));tr.appendChild(d)})});
+}
+
+function start(list){
+ const pool=opt.reg==="all"?C:C.filter(c=>c.reg===opt.reg);
+ const qs=list||pickWeighted(pool,effLen());
+ S={qs,i:0,v:0,hist:[],help:{two:3},score:0,streak:0,best:0,miss:[],friend:false,fpick:null,isRetry:!!list,
+  reg:opt.reg,timed:opt.timer,acc:[],run:null,savedId:null};
+ $("swatch").classList.toggle("hide",!S.timed);document.body.classList.toggle("timed",S.timed);
+ $("qt").textContent=qs.length;
+ show("play");
+ layoutRails();
+ ask();
+}
+function setFlag(c){
+ const f=$("flag");f.innerHTML="";f.appendChild(flagNode(c));f.classList.toggle("svg",!!(SVG&&SVG[c.code]));
+}
+const cur=()=>S.hist[S.v];
+// open the live (furthest) question
+function ask(){
+ if(S.i>=S.qs.length)return finish();
+ const c=S.qs[S.i];
+ if(!S.hist[S.i]){
+  const same=shuffle(C.filter(x=>x.reg===c.reg&&x.code!==c.code));
+  const others=shuffle(C.filter(x=>x.reg!==c.reg));
+  S.hist[S.i]={choices:shuffle([c,...same.concat(others).slice(0,3)]),pick:null,rm:[]};
+ }
+ view(S.i,true);sayQuestion();syncClock();
+}
+// show question v: the live one, or an earlier one in review mode
+function view(v,raise){
+ clearTimeout(S.t);
+ S.v=v;S.friend=false;S.fpick=null;
+ setStage();document.querySelectorAll(".stage .cheer").forEach(e=>e.remove());
+ $("flag").classList.remove("yay");
+ if(raise){const f=$("flag");f.classList.remove("raise");void f.offsetWidth;f.classList.add("raise")}
+ renderChoices();
+ if(cur().pick!=null)mark(cur().pick,false);
+ drawFb();hud();
+ document.querySelectorAll(".rc").forEach(e=>e.classList.toggle("on",+e.dataset.v===v));
+ syncClock();
+}
+function setStage(){setFlag(S.qs[S.v])}
+function renderChoices(){
+ const a=$("ans");
+ a.innerHTML=cur().choices.map((x,i)=>`<button class="opt o${i}" data-i="${i}"><span class="k">${i+1}</span><span class="tx"><span class="nm">${nm(x)}</span><span class="cap">${capLine(x)}</span></span></button>`).join("");
+ if(!S.friend)cur().rm.forEach(i=>{const b=$("ans").children[i];b.classList.add("gone");b.disabled=true});
+ drawHelps();
+}
+// lifelines: remove one wrong answer, or leave only two answers
+const canHelp=()=>screen()==="play"&&S.v===S.i&&!S.friend&&cur().pick==null;
+function drawHelps(){
+ const t=L(),left=4-cur().rm.length,ok=canHelp()&&left>2;
+ $("helps").innerHTML=`<button class="help" data-help="two"${ok&&S.help.two?"":" disabled"}><span class="ic">50:50</span><span>${t.help2}</span><span class="left">${t.helpLeft(S.help.two)}</span></button>`;
+}
+function useHelp(kind){
+ if(!canHelp()||!S.help[kind])return;
+ const h=cur(),code=S.qs[S.v].code,left=4-h.rm.length,need=kind==="one"?1:left-2;
+ if(left<=2||need<1)return;
+ const wrong=shuffle(h.choices.map((x,i)=>i).filter(i=>h.choices[i].code!==code&&!h.rm.includes(i))).slice(0,need);
+ S.help[kind]--;
+ wrong.forEach(i=>{h.rm.push(i);const b=$("ans").children[i];b.classList.add("gone","now");b.disabled=true});
+ drawHelps();
+}
+function mark(i,anim){
+ const code=S.qs[S.v].code;
+ [...$("ans").children].forEach((b,j)=>{b.disabled=true;if(!anim)b.classList.add("still");
+  if(cur().choices[j].code===code)b.classList.add("ok");else if(j===i)b.classList.add("bad");else b.classList.add("dim")});
+}
+const isDone=()=>S.friend?S.fpick!=null:cur().pick!=null;
+function drawFb(){
+ const t=L(),c=S.qs[S.v],h=cur(),live=S.v===S.i,fb=$("fb");
+ const rv=$("review");rv.classList.toggle("hide",live);
+ $("helps").classList.toggle("hide",S.friend||h.pick!=null);rv.textContent=t.review(S.v+1);
+ let msg,cls;
+ if(S.friend&&S.fpick==null){msg=t.friendTurn;cls="friend"}
+ else if(S.friend){const ok=h.choices[S.fpick].code===c.code;msg=ok?t.fOk:t.fBad(nm(c));cls=ok?"ok":"bad"}
+ else if(h.pick!=null){const ok=h.choices[h.pick].code===c.code;cls=ok?"ok":"bad";
+  msg=live?(ok?t.ok+(S.streak>2?" "+t.run(S.streak):""):t.bad(nm(c))):(ok?t.youOk:t.youBad(nm(c)))}
+ else{fb.innerHTML="";drawFacts();return}
+ drawFacts();
+ fb.innerHTML=`<span class="msg ${cls}"></span>`+(isDone()?'<button class="btn alt" id="friendBtn"></button><button class="btn" id="nextBtn"></button>':"");
+ fb.querySelector(".msg").textContent=msg;
+ if(isDone()){
+  $("friendBtn").textContent=t.friend;$("friendBtn").onclick=askFriend;
+  $("nextBtn").textContent=!live?t.backNow:S.i===S.qs.length-1?t.results:t.next;
+  $("nextBtn").onclick=()=>live?next():view(S.i);
+ }
+}
+// clear this question so a friend can try; their answer is never scored
+function askFriend(){
+ clearTimeout(S.t);
+ S.friend=true;S.fpick=null;
+ setStage();renderChoices();drawFb();sayQuestion();syncClock();
+ $("ans").firstElementChild.focus({preventScroll:true});
+}
+function next(){S.i++;ask()}
+function goPrev(){if(S.v>0)view(S.v-1)}
+function goFwd(){if(S.v<S.i)view(S.v+1);else if(cur().pick!=null)next()}
+function hud(){
+ const t=L();
+ $("askT").textContent=t.ask;
+ $("qn").textContent=S.v+1;$("sc").textContent=S.score;$("st").textContent=S.streak;
+ const liveDone=S.hist[S.i]&&S.hist[S.i].pick!=null;
+ $("prog").style.width=((S.i+(liveDone?1:0))/S.qs.length*100)+"%";
+ $("prevBtn").disabled=S.v===0;$("fwdBtn").disabled=!(S.v<S.i||liveDone);
+ $("prevBtn").setAttribute("aria-label",t.prev);$("fwdBtn").setAttribute("aria-label",t.fwd);
+}
+const CARD_W=158,CARD_H=58,GAP=6,CMP_W=118,CMP_H=40;
+const capLine=c=>L().capL+capOf(c);
+function card(v){
+ const c=S.qs[v],h=S.hist[v],ok=h.choices[h.pick].code===c.code;
+ const b=document.createElement("button");b.className="rc "+(ok?"ok":"bad")+(v===S.v?" on":"");b.dataset.v=v;
+ b.setAttribute("aria-label",nm(c)+" · "+capLine(c)+" · "+L().cardTip);b.title=nm(c)+"\n"+capLine(c)+"\n"+L().cardTip;
+ const f=document.createElement("span");f.className="mini-flag";f.appendChild(flagNode(c));
+ const n=document.createElement("span");n.className="rt";n.innerHTML='<span class="rn"></span><span class="rcp"></span>';n.firstChild.textContent=nm(c);n.lastChild.textContent=capLine(c);b.append(f,n);return b;
+}
+// how the answered flags fit each side column: regular cards; past what two columns hold, compact cards
+// (two per row when the side is wide enough); past that, the right column scrolls
+function railGeom(n){
+ const w=(innerWidth-820)/2-34,h=innerHeight-24-18;
+ const per=ch=>Math.max(1,Math.floor((h+GAP)/(ch+GAP)));
+ const nc=Math.max(1,Math.min(2,Math.floor((w+GAP)/(CARD_W+GAP)))),norm={cols:nc,cw:nc===1?Math.max(CARD_W,Math.min(196,Math.floor(w))):CARD_W,ch:CARD_H,compact:false};norm.cap=per(CARD_H)*nc;
+ if(n<=norm.cap*2)return norm;
+ const cc=Math.max(1,Math.min(2,Math.floor((w+GAP)/(CMP_W+GAP))));
+ return {cols:cc,cw:Math.max(CMP_W,Math.min(150,Math.floor((w-(cc-1)*GAP)/cc))),ch:CMP_H,compact:true,cap:per(CMP_H)*cc};
+}
+// edge fades and the "↑ 12 more" / "↓ 3 more" labels
+function railFx(r){
+ if(!r._up)return;
+ const vis=document.body.classList.contains("wide")&&screen()==="play"&&r.children.length>0,top=r.scrollTop,max=r.scrollHeight-r.clientHeight;
+ let a=0,b=0;if(vis)for(const c of r.children){const t=c.offsetTop,e=t+c.offsetHeight;if(e<=top+4)a++;else if(t>=top+r.clientHeight-14)b++}
+ r.style.setProperty("--ft",vis&&top>1?"30px":"0px");r.style.setProperty("--fb",vis&&top<max-1?"30px":"0px");
+ const R=r.getBoundingClientRect(),t=L();r._up.hidden=!a;r._dn.hidden=!b;
+ if(a){r._up.textContent=t.moreUp(a);r._up.style.left=(R.left+R.width/2)+"px";r._up.style.top=(R.top+4)+"px"}
+ if(b){r._dn.textContent=t.moreDn(b);r._dn.style.left=(R.left+R.width/2)+"px";r._dn.style.top=(R.bottom-30)+"px"}
+}
+function layoutRails(fresh){
+ const wide=innerWidth>=1120;document.body.classList.toggle("wide",wide);
+ const L1=$("railL"),R1=$("railR"),st=$("strip"),aim=r=>r._to!=null&&Date.now()-r._at<900?r._to:r.scrollTop,keep=[aim(L1),aim(R1)];L1.innerHTML=R1.innerHTML=st.innerHTML="";
+ if(!S){railFx(L1);railFx(R1);return null}
+ const done=[];for(let v=0;v<S.hist.length;v++)if(S.hist[v]&&S.hist[v].pick!=null)done.push(v);
+ $("stripWrap").classList.toggle("hide",!done.length);
+ let fresh_el=null;
+ if(wide){
+  const g=railGeom(done.length);
+  [L1,R1].forEach(r=>{r.classList.toggle("compact",g.compact);r.style.gridTemplateColumns=`repeat(${g.cols},${g.cw}px)`;r.style.gridAutoRows=g.ch+"px"});
+  done.forEach((v,k)=>{const el=card(v);(k<g.cap?L1:R1).appendChild(el);if(v===fresh)fresh_el=el});
+  L1.scrollTop=keep[0];R1.scrollTop=keep[1];
+  // a new card: scroll smoothly so it is fully in view; the flying flag aims where the card will end up
+  if(fresh_el){const r=fresh_el.parentElement,to=Math.max(0,Math.min(r.scrollHeight-r.clientHeight,fresh_el.offsetTop+fresh_el.offsetHeight+14-r.clientHeight));
+   fresh_el._dy=to-r.scrollTop;if(to!==r.scrollTop){r._to=to;r._at=Date.now();r.scrollTo({top:to,behavior:reduce?"auto":"smooth"})}}
+  railFx(L1);railFx(R1);
+ }else{
+  done.slice().reverse().forEach(v=>{const el=card(v);st.appendChild(el);if(v===fresh)fresh_el=el});
+ }
+ return fresh_el;
+}
+// the answered flag flies from the pole into its card
+function addToRail(v){
+ const el=layoutRails(v);if(!el)return;
+ const src=$("flag").getBoundingClientRect(),dst=el.querySelector(".mini-flag").getBoundingClientRect();
+ if(reduce||!document.body.classList.contains("wide")||!src.width){el.classList.add("pop");return}
+ el.classList.add("new");
+ const fl=document.createElement("div");fl.className="flyer";fl.appendChild(flagNode(S.qs[v]));
+ Object.assign(fl.style,{left:src.left+"px",top:src.top+"px",width:src.width+"px",height:src.height+"px"});
+ document.body.appendChild(fl);
+ const dx=dst.left-src.left,dy=dst.top-src.top-(el._dy||0),k=dst.width/src.width;
+ const an=fl.animate([{transform:"none"},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:750,easing:"cubic-bezier(.5,0,.2,1)",delay:450,fill:"forwards"});
+ fl.style.transformOrigin="0 0";
+ an.onfinish=()=>{fl.remove();el.classList.remove("new");el.classList.add("pop")};
+}
+["railL","railR"].forEach(id=>{const r=$(id);
+ const mk=(cls,go)=>{const b=document.createElement("button");b.className="rmore "+cls;b.hidden=true;b.onclick=()=>r.scrollTo({top:go(),behavior:reduce?"auto":"smooth"});document.body.appendChild(b);return b};
+ r._up=mk("up",()=>0);r._dn=mk("dn",()=>r.scrollHeight);r.addEventListener("scroll",()=>railFx(r),{passive:true})});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S)layoutRails()},150)});
+// ---- map & facts (world outline: world-atlas via jsDelivr, loaded on first use)
+const FW=1000,FK=FW/(2*Math.PI*0.8707);
+function ne(lon,lat){const l=lon*Math.PI/180,p=lat*Math.PI/180,p2=p*p,p4=p2*p2;
+ return [FW/2+l*(0.8707-0.131979*p2+p4*(-0.013791+p4*(0.003971*p2-0.001529*p4)))*FK,-p*(1.007226+p2*(0.015085+p4*(-0.044475+0.028874*p2-0.005916*p4)))*FK]}
+const VB0=ne(0,84)[1],VB1=ne(0,-58)[1];
+let GEO=null,geoP=null;
+// keep longitudes continuous so shapes that cross the 180° line (Russia, Fiji) don't draw a stripe across the map
+function ringPath(r){let d="",p=null;r.forEach((pt,i)=>{let lon=pt[0];if(p!=null){while(lon-p>180)lon-=360;while(lon-p<-180)lon+=360}p=lon;const [x,y]=ne(lon,pt[1]);d+=(i?"L":"M")+x.toFixed(1)+","+y.toFixed(1)});return d+"Z"}
+function geomPath(g){if(!g)return"";const polys=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];return polys.map(p=>p.map(ringPath).join("")).join("")}
+function loadGeo(){
+ if(geoP)return geoP;
+ geoP=Promise.all([import("https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"),import("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json/+esm")]).then(([tc,w])=>{
+  const topo=w.default||w,fc=tc.feature(topo,topo.objects.countries),g={},all=[];
+  fc.features.forEach(f=>{if(f.id==="010")return;const d=geomPath(f.geometry);g[f.id]=d;all.push(d)});
+  g.__all=all.join("");GEO=g;
+  document.querySelectorAll("[data-map]").forEach(el=>{el.outerHTML=mapSVG(el.dataset.map)});
+ }).catch(()=>{geoP=null});
+ return geoP;
+}
+function mapSVG(code){
+ const f=FACTS[code],[px,py]=ne(f[3],f[2]),hit=GEO&&GEO[f[8]]||"";
+ if(!GEO)loadGeo();
+ return `<svg class="map" viewBox="0 ${VB0.toFixed(0)} ${FW} ${(VB1-VB0).toFixed(0)}" role="img" aria-label="${L().fWhere}"${GEO?"":` data-map="${code}"`}>`+
+  (GEO?`<path class="land" d="${GEO.__all}"/>`+(hit?`<path class="hit" d="${hit}"/>`:""):"")+
+  `<circle class="ring" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9"/><circle class="pin" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7"/></svg>`;
+}
+// population rounded ("about 68 million"), area in km², neighbours by name
+function fmtPop(n){
+ if(n==null)return"";const t=L(),f=(x,d)=>x.toLocaleString(opt.lang==="he"?"he-IL":"en-US",{maximumFractionDigits:d});
+ return t.about+(n>=1e9?f(n/1e9,1)+" "+t.bil:n>=1e7?f(Math.round(n/1e6),0)+" "+t.mil:n>=1e6?f(n/1e6,1)+" "+t.mil:n>=1e4?f(Math.round(n/1e3),0)+" "+t.thou:n>=1e3?f(Math.round(n/100)*100,0):f(Math.round(n/10)*10,0));
+}
+const fmtArea=a=>a==null?"":a.toLocaleString(opt.lang==="he"?"he-IL":"en-US",{maximumFractionDigits:a<10?2:0})+" "+L().km2;
+const neighbours=c=>EXTRA[c.code][2].split(" ").filter(Boolean).map(k=>nm(C.find(x=>x.code===k))).sort((a,b)=>a.localeCompare(b,opt.lang)).join(", ")||L().noNei;
+function factsHTML(c,full){
+ const t=L(),f=FACTS[c.code],he=opt.lang==="he",esc=x=>String(x).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+ const row=(k,v,w)=>v&&v.length?`<li${w?' class="wide"':""}><span>${k}</span><b>${esc(Array.isArray(v)?v.join(he?", ":", "):v)}</b></li>`:"";
+ return `<div class="mapw"><p class="where">${t.fWhere}<button class="say" data-say="${c.code}" aria-label="${t.sayAgain}" title="${t.sayAgain}">${SAYSVG}</button></p>${mapSVG(c.code)}</div><ul class="fl">`+
+  row(t.fCap,he?f[0]:f[1])+row(t.fCont,t.reg[REG.indexOf(c.reg)])+row(t.fLang,he?f[4]:f[5])+row(t.fMoney,he?f[6]:f[7])+(full?row(t.fPop,fmtPop(EXTRA[c.code][0]))+row(t.fArea,fmtArea(EXTRA[c.code][1]))+row(t.fNei,neighbours(c),1):"")+`</ul>`;
+}
+function drawFacts(){
+ const box=$("facts"),show=S&&screen()==="play"&&isDone();
+ box.classList.toggle("hide",!show);
+ if(show)box.innerHTML=factsHTML(S.qs[S.v]);
+}
+// v: the question number when the card was opened from the answered-flags column during a game
+function openFact(c,v){
+ const t=L(),fl=$("factFlag");fl.innerHTML="";fl.appendChild(flagNode(c));
+ $("factName").textContent=nm(c);$("factBody").innerHTML=`<div class="facts">${factsHTML(c,true)}</div>`;
+ const back=v!=null&&S&&screen()==="play";
+ // external links share one extra tab (target="flagsquiz-info"). Google Maps uses its embed view: the full Maps page sends
+ // Cross-Origin-Opener-Policy, which cuts the tab off by name, so every later click would open another tab.
+ $("factLinks").innerHTML=`<a class="btn alt" href="https://www.google.com/maps?q=${encodeURIComponent(c.en)}&amp;output=embed&amp;hl=${opt.lang}" target="flagsquiz-info">${t.gmaps}</a>`+
+  `<a class="btn alt" href="https://${opt.lang}.wikipedia.org/w/index.php?search=${encodeURIComponent(nm(c))}" target="flagsquiz-info">${t.wiki}</a>`+
+  (back?`<button class="btn" id="factBack">${t.backQ}</button>`:"");
+ if(back)$("factBack").onclick=()=>{closeFact(true);view(v)};
+ $("fact").classList.remove("hide");$("fact").dataset.code=c.code;$("fact").dataset.v=v==null?"":v;$("factClose").focus();syncClock();
+}
+const sayCard=c=>{if(opt.tts)say(nm(c)+". "+L().sayCap(capOf(c)))};
+const COLS=["#ffc531","#ff5a47","#2b7cff","#2fd07f","#e04fb0","#14b4d4","#ffffff"];
+function burst(x,y,n,d0,d1,big){
+ const box=document.createElement("div");box.className="burst";box.style.left=x+"px";box.style.top=y+"px";
+ for(let k=0;k<n;k++){
+  const e=document.createElement("i"),a=k/n*Math.PI*2+Math.random()*.5,d=d0+Math.random()*(d1-d0),sz=(big?10:7)+Math.random()*(big?12:9);
+  if(k%3!==2)e.className="star";else e.style.setProperty("--br",k%2?"50%":"3px");
+  e.style.setProperty("--s",sz+"px");e.style.setProperty("--c",COLS[k%COLS.length]);
+  e.style.setProperty("--dx",Math.cos(a)*d+"px");e.style.setProperty("--dy",Math.sin(a)*d+(big?30:18)+"px");
+  e.style.setProperty("--r",(Math.random()*540-270)+"deg");e.style.setProperty("--t",(big?1.2:.85)+Math.random()*.3+"s");
+  box.appendChild(e);
+ }
+ document.body.appendChild(box);setTimeout(()=>box.remove(),1700);
+}
+// full-screen confetti: an explosion from the flag plus two cannons from the bottom corners
+let BL=null,PS=[],raf=0;
+function blast(level){
+ if(reduce)return;
+ if(!BL){BL=document.createElement("canvas");BL.id="blast";document.body.appendChild(BL)}
+ const dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+ if(BL.width!==W*dpr||BL.height!==H*dpr){BL.width=W*dpr;BL.height=H*dpr}
+ const q=$("flag").getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
+ const add=(x,y,a,sp,n,spread)=>{for(let k=0;k<n;k++){const an=a+(Math.random()-.5)*spread,v=sp*(.55+Math.random()*.6);
+  PS.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,w:7+Math.random()*9,h:4+Math.random()*7,c:COLS[Math.random()*6|0],
+   r:Math.random()*6.3,vr:(Math.random()-.5)*.4,t:Math.random()*6.3,vt:.08+Math.random()*.12,shape:Math.random()<.25?1:Math.random()<.15?2:0,life:0,max:90+Math.random()*60})}};
+ const big=level>1?1.5:1;
+ add(cx,cy,-Math.PI/2,15*big,Math.round(90*big),Math.PI*2);
+ add(0,H,-Math.PI/3,24*big,Math.round(55*big),.5);
+ add(W,H,-Math.PI*2/3,24*big,Math.round(55*big),.5);
+ if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+ const g=BL.getContext("2d"),dpr=BL.width/innerWidth;
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,innerWidth,innerHeight);
+ PS=PS.filter(p=>p.life<p.max&&p.y<innerHeight+40);
+ for(const p of PS){
+  p.life++;p.vy+=.32;p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin(p.t)*.6;p.y+=p.vy;p.r+=p.vr;p.t+=p.vt;
+  g.save();g.globalAlpha=Math.min(1,(p.max-p.life)/25);g.translate(p.x,p.y);g.rotate(p.r);g.scale(1,Math.cos(p.t));g.fillStyle=p.c;
+  if(p.shape===1){g.beginPath();g.arc(0,0,p.h*.7,0,6.3);g.fill()}
+  else if(p.shape===2){g.fillRect(-p.w,-1.5,p.w*2,3)}
+  else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+  g.restore();
+ }
+ if(PS.length)raf=requestAnimationFrame(tick);else{raf=0;g.clearRect(0,0,innerWidth,innerHeight)}
+}
+function celebrate(btn,scored){
+ const t=L(),stage=document.querySelector(".stage"),fire=scored&&S.streak>=5&&S.streak%5===0;
+ stage.querySelectorAll(".cheer").forEach(e=>e.remove());
+ const ch=document.createElement("div");ch.className="cheer"+(fire?" fire":"");
+ ch.textContent=fire?t.fire(S.streak):t.cheers[Math.random()*t.cheers.length|0];
+ ch.style.rotate=(Math.random()*12-8)+"deg";
+ stage.appendChild(ch);setTimeout(()=>ch.remove(),1800);
+ if(scored){const pl=document.createElement("span");pl.className="plus";pl.textContent="+1";$("scPill").appendChild(pl);setTimeout(()=>pl.remove(),1200)}
+ if(reduce)return;
+ const f=$("flag");f.classList.remove("yay");void f.offsetWidth;f.classList.add("yay");
+ const r=btn.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,22,60,140,false);
+ blast(fire?2:1);
+ if(fire){const q=f.getBoundingClientRect();[[.2,.25],[.8,.2],[.5,.6]].forEach(([u,v],j)=>setTimeout(()=>burst(q.left+q.width*u,q.top+q.height*v,30,90,200,true),j*220))}
+}
+function answer(i){
+ if(S.friend){if(S.fpick!=null)return;S.fpick=i;mark(i,true);drawFb();$("nextBtn").focus({preventScroll:true});
+  const fok=cur().choices[i].code===S.qs[S.v].code;play(fok?"ok":"bad");sayResult(fok,S.qs[S.v]);if(fok)celebrate($("ans").children[i],false);return}
+ const h=cur();if(h.pick!=null||S.v!==S.i||h.rm.includes(i))return;
+ h.pick=i;syncClock();
+ const c=S.qs[S.i],pick=h.choices[i],ok=pick.code===c.code;
+ if(ok){S.score++;S.streak++;S.best=Math.max(S.best,S.streak)}else{S.streak=0;S.miss.push({c,pick})}
+ learnt(c,ok);swAnswered(ok);
+ play(ok?(S.streak>=5&&S.streak%5===0?"fire":"ok"):"bad");
+ mark(i,true);hud();drawFb();drawHelps();
+ if(ok)celebrate($("ans").children[i],true);
+ addToRail(S.i);
+ sayResult(ok,c);
+ autoNext(3000);
+ if(!ok)$("nextBtn").focus({preventScroll:true});
+}
+// next question after a pause; with read-aloud on, waits for the reading to finish (15 seconds at most);
+// while a country card is open it stops, and starts again (3 seconds) when the card closes
+function autoNext(ms){
+ clearTimeout(S.t);const at=S.i,t0=Date.now(),adv=()=>{
+  if(!(S.v===at&&S.i===at&&!S.friend&&screen()==="play"))return;
+  if(!$("fact").classList.contains("hide")){S.resume=true;return}
+  if(talking()&&Date.now()-t0<15000){S.t=setTimeout(adv,300);return}
+  next()};
+ S.t=setTimeout(adv,ms);
+}
+function finish(){
+ const n=S.qs.length,p=Math.round(S.score/n*100);
+ const key="flagquiz-best-"+opt.reg+"-"+S.qs.length,prev=S.isRetry?null:store.get(key);
+ const isNew=!S.isRetry&&(prev==null||p>prev);if(isNew)store.set(key,p);
+ S.res={p,prev,isNew};
+ S.stats=S.timed?timeStats():null;S.hsKey="flag-"+S.reg+"-"+n;
+ show("end");renderEnd();
+ if(p>=80){confetti();play("end")}
+ if(opt.tts){const t=L();say(t.sayEnd(S.score,n)+(S.stats?" "+t.sayTime(spokenTime(S.stats.total)):""))}
+}
+// ---- stopwatch: counts thinking time only: the live question is on screen, unanswered, not being read aloud,
+// not a friend's turn and no country card open. No time limit, it only measures.
+function clockOn(){return !!(S&&S.timed&&screen()==="play"&&S.v===S.i&&!S.friend&&S.hist[S.i]&&S.hist[S.i].pick==null&&$("fact").classList.contains("hide")&&!talking())}
+function syncClock(){
+ if(!S||!S.timed)return;const now=performance.now(),on=clockOn();
+ if(S.run!=null&&!on){S.acc[S.i]=(S.acc[S.i]||0)+now-S.run;S.run=null}
+ else if(S.run==null&&on)S.run=now;
+ drawWatch();if(S.run!=null&&!reduce&&!swRaf)swRaf=requestAnimationFrame(swTick);
+}
+// stopwatch drawing: running (coloured ring), done (frozen after answering) or paused (grey ring + pause sign)
+let swRaf=0;
+function swTick(){swRaf=0;if(!S||!S.timed||S.run==null||screen()!=="play")return;drawWatch();swRaf=requestAnimationFrame(swTick)}
+const SWC=[[0,[47,208,127]],[5,[255,197,49]],[10,[255,138,31]]];
+function swCol(t){if(t>=10)return"rgb(255,138,31)";const k=t<5?0:1,[a,ca]=SWC[k],[b2,cb]=SWC[k+1],u=(t-a)/(b2-a);return"rgb("+ca.map((v,j)=>Math.round(v+(cb[j]-v)*u)).join(",")+")"}
+function drawWatch(){
+ if(!S||!S.timed)return;
+ const ms=(S.acc[S.i]||0)+(S.run!=null?performance.now()-S.run:0),t=ms/1000,h=S.hist[S.i];
+ $("swatch").dataset.state=S.run!=null?"run":h&&h.pick!=null&&S.v===S.i&&!S.friend&&$("fact").classList.contains("hide")?"done":"paused";
+ $("swNow").textContent=t.toFixed(1);$("swTot").textContent=fmtClock(totalMs());
+ const p=$("swProg");p.style.strokeDashoffset=100-(t%10)*10;p.style.stroke=swCol(t);
+}
+// on answering: the watch hops and a label with this question's time floats up (green when right)
+function swAnswered(ok){
+ if(!S.timed)return;drawWatch();if(reduce)return;
+ const w=$("swatch");w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop");
+ const fl=document.createElement("span");fl.className="sw-fly"+(ok?" ok":"");fl.textContent=fmtSec(S.acc[S.i]||0);w.appendChild(fl);setTimeout(()=>fl.remove(),1400);
+}
+const totalMs=()=>S.acc.reduce((a,b)=>a+(b||0),0)+(S.run!=null?performance.now()-S.run:0);
+const fmtClock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const fmtSec=ms=>(ms/1000).toLocaleString(opt.lang==="he"?"he-IL":"en-US",{minimumFractionDigits:1,maximumFractionDigits:1})+" "+L().sec;
+setInterval(()=>{if(S&&S.timed&&screen()==="play")syncClock()},250);
+function timeStats(){
+ const done=S.hist.map((h,i)=>({h,i})).filter(x=>x.h&&x.h.pick!=null),total=done.reduce((a,x)=>a+(S.acc[x.i]||0),0);
+ const right=done.filter(x=>x.h.choices[x.h.pick].code===S.qs[x.i].code),pool=right.length?right:done;
+ const f=pool.reduce((m,x)=>!m||(S.acc[x.i]||0)<(S.acc[m.i]||0)?x:m,null);
+ return {total,avg:done.length?total/done.length:0,fast:f?{c:S.qs[f.i],ms:S.acc[f.i]||0}:null};
+}
+// time in words for read-aloud ("דקה ועשרים שניות", "1 minute and 20 seconds")
+const HEU=["","אחת","שתיים","שלוש","ארבע","חמש","שש","שבע","שמונה","תשע"],HET=["","עשר","עשרים","שלושים","ארבעים","חמישים"];
+function heNum(n){if(n>59)return String(n);if(n<10)return HEU[n];if(n===10)return"עשר";if(n<20)return(n===12?"שתים":HEU[n-10])+" עשרה";const u=n%10;return HET[Math.floor(n/10)]+(u?" ו"+HEU[u]:"")}
+function spokenTime(ms){
+ const s=Math.max(1,Math.round(ms/1000)),m=Math.floor(s/60),r=s%60;
+ if(opt.lang==="he"){
+  const mm=m===0?"":m===1?"דקה":m===2?"שתי דקות":heNum(m)+" דקות",ss=r===0?"":r===1?"שנייה אחת":r===2?"שתי שניות":heNum(r)+" שניות";
+  return mm&&ss?mm+" ו"+ss:mm||ss}
+ const mm=m?m+" minute"+(m>1?"s":""):"",ss=r?r+" second"+(r>1?"s":""):"";return mm&&ss?mm+" and "+ss:mm||ss;
+}
+// ---- high scores: localStorage, one table per play mode + region + number of questions, top 10,
+// ranked by correct answers, then by the shorter total time
+const hsList=k=>store.get("flagquiz-hs-"+k)||[];
+const hsCmp=(a,b)=>b.s-a.s||(a.t??Infinity)-(b.t??Infinity)||a.id-b.id;
+function boardHTML(k,reg,n,meId,ghost){
+ const t=L(),esc=x=>String(x).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+ let list=hsList(k).slice().sort(hsCmp).slice(0,10);if(ghost)list=list.concat(ghost).sort(hsCmp).slice(0,10);
+ const rows=list.map((e,i)=>`<li class="${e.id===meId?"me":e===ghost?"ghost":""}"><span class="rk">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nmc">${esc(e===ghost?t.thisGame:e.n)}</span><b>${e.s}/${e.q}</b><span class="tc">${e.t==null?"—":fmtClock(e.t)}</span></li>`).join("");
+ return `<h3>${t.hsT}</h3><p class="bsub">${t.reg[REG.indexOf(reg)]} · ${t.qn(n)}</p>`+(rows?`<ol>${rows}</ol>`:`<p class="none">${t.hsEmpty}</p>`);
+}
+function saveScore(){
+ if(!S||S.isRetry||S.savedId)return;
+ const t=L(),name=$("pname").value.trim().slice(0,20)||t.anon;store.set("flagquiz-name",name);
+ const e={n:name,s:S.score,q:S.qs.length,t:S.stats?Math.round(S.stats.total):null,id:Date.now()};
+ const list=hsList(S.hsKey).concat(e).sort(hsCmp).slice(0,10);store.set("flagquiz-hs-"+S.hsKey,list);
+ S.savedId=e.id;S.savedRank=list.findIndex(x=>x.id===e.id)+1;
+ renderEnd();
+ if(S.savedRank&&S.savedRank<=3){confetti();play("end")}
+ if(opt.tts)say(S.savedRank?t.sayPlace(S.savedRank):t.hsNot);
+}
+function openBoard(){
+ const n=effLen();$("hsBoard").innerHTML=boardHTML("flag-"+opt.reg+"-"+n,opt.reg,n);
+ $("hs").classList.remove("hide");$("hsClose").focus();
+}
+function renderEnd(){
+ const t=L(),{p,prev,isNew}=S.res;
+ $("pct").textContent=p+"%";
+ const m=$("medal").style;
+ const [m1,m2]=p>=80?["#ffc531","#e3a100"]:p>=50?["#d9dee8","#a9b1c2"]:["#e39a5b","#b86a2e"];
+ m.setProperty("--m1",m1);m.setProperty("--m2",m2);
+ $("endT").textContent=p===100?t.t100:p>=80?t.t80:p>=50?t.t50:t.t0;
+ $("endP").textContent=t.sum(S.score,S.qs.length,S.best)+(S.isRetry?"":isNew&&prev!=null?t.rec:prev!=null?t.best(prev):"");
+ $("retry").classList.toggle("hide",!S.miss.length);$("missH").classList.toggle("hide",!S.miss.length);
+ // time, name form and high-score table (practice-my-mistakes games are not ranked)
+ const st=S.stats;$("stats").classList.toggle("hide",!st);
+ if(st)$("stats").innerHTML=`<div class="stat"><span>${t.tTotal}</span><b>${fmtClock(st.total)}</b></div><div class="stat"><span>${t.tAvg}</span><b>${fmtSec(st.avg)}</b></div>`+
+  (st.fast?`<div class="stat"><span>${t.tFast}</span><b>${nm(st.fast.c)} · ${fmtSec(st.fast.ms)}</b></div>`:"");
+ const ranked=!S.isRetry;
+ $("saveF").classList.toggle("hide",!ranked||!!S.savedId);$("board").classList.toggle("hide",!ranked);
+ if(ranked&&!S.savedId&&!$("pname").value)$("pname").value=store.get("flagquiz-name")||"";
+ $("hsMsg").textContent=ranked&&S.savedId?(S.savedRank?t.hsPlace(S.savedRank):t.hsNot):"";
+ if(ranked){const ghost=S.savedId?null:{n:"",s:S.score,q:S.qs.length,t:st?Math.round(st.total):null,id:Infinity};
+  $("board").innerHTML=boardHTML(S.hsKey,S.reg,S.qs.length,S.savedId,ghost)}
+ const ul=$("miss");ul.innerHTML="";
+ S.miss.forEach(({c,pick})=>{const li=document.createElement("li");li.dataset.code=c.code;li.tabIndex=0;li.setAttribute("role","button");li.title=t.cardTip;const f=document.createElement("span");f.className="mini-flag";f.appendChild(flagNode(c));
+  const x=document.createElement("span");x.innerHTML="<b></b><small></small>";x.querySelector("b").textContent=nm(c);x.querySelector("small").textContent=t.chose+nm(pick);
+  li.append(f,x);ul.appendChild(li)});
+}
+function confetti(){
+ if(reduce)return;
+ const box=document.createElement("div");box.className="confetti";
+ const cols=["#ffc531","#ff5a47","#2b7cff","#13945a","#e04fb0","#14b4d4"];
+ for(let i=0;i<70;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.background=cols[i%cols.length];
+  e.style.animationDuration=(2.2+Math.random()*1.8)+"s";e.style.animationDelay=(Math.random()*.6)+"s";e.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(e)}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),4800);
+}
+
+function renderLearn(){
+ const q=$("q").value.trim().toLowerCase(),t=L();
+ const regs=opt.reg==="all"?REG.slice(1):[opt.reg];
+ const box=$("regs");box.innerHTML="";let total=0;
+ regs.forEach(r=>{
+  const list=C.filter(c=>c.reg===r&&(!q||c.he.includes(q)||c.en.toLowerCase().includes(q)||FACTS[c.code][0].includes(q)||FACTS[c.code][1].toLowerCase().includes(q))).sort((a,b)=>nm(a).localeCompare(nm(b),opt.lang));
+  if(!list.length)return;total+=list.length;
+  const sec=document.createElement("section");sec.className="reg";
+  sec.innerHTML=`<div class="reg-h"><h2><span class="dot" style="background:${RC[r]}"></span>${t.reg[REG.indexOf(r)]}<small>${t.count(list.length)}</small></h2><button class="mini" data-quiz="${r}">${t.quiz}</button></div><div class="lgrid"></div>`;
+  const g=sec.querySelector(".lgrid");
+  list.forEach(c=>{const d=document.createElement("button");d.className="card";d.dataset.code=c.code;const f=document.createElement("div");f.className="mini-flag";f.appendChild(flagNode(c));
+   if(mastered(c))d.insertAdjacentHTML("beforeend",'<span class="got" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');
+   const p=document.createElement("p");p.textContent=nm(c);const cp=document.createElement("small");cp.className="lcap";cp.textContent=capLine(c);d.append(f,p,cp);g.appendChild(d)});
+  box.appendChild(sec);
+ });
+ if(!total)box.innerHTML=`<p class="empty">${t.none}</p>`;
+}
+
+function relabel(){
+ const s=screen();
+ if(s==="play"){[...$("ans").children].forEach((b,i)=>{b.querySelector(".nm").textContent=nm(cur().choices[i]);b.querySelector(".cap").textContent=capLine(cur().choices[i])});
+  drawFb();hud();drawHelps();layoutRails()}
+ else if(s==="end")renderEnd();
+ else if(s==="learn")renderLearn();
+ if(!$("fact").classList.contains("hide")){const fv=$("fact").dataset.v;openFact(C.find(x=>x.code===$("fact").dataset.code),fv===""?null:+fv)}
+}
+
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-lang]"),r=e.target.closest("[data-reg]"),l=e.target.closest("[data-len]"),z=e.target.closest("[data-quiz]"),a=e.target.closest("#ans .opt");
+ if(g){if(g.dataset.lang!==opt.lang){opt.lang=g.dataset.lang;save();applyLang();relabel();if(SS)SS.cancel();checkVoice()}}
+ else if(r){opt.reg=r.dataset.reg;save();chips();if(screen()==="learn")renderLearn()}
+ else if(l){opt.len=+l.dataset.len;save();chips()}
+ else if(e.target.closest("#tts,#ttsHome"))setTts(!opt.tts);
+ else if(e.target.closest("#timerHome")){opt.timer=!opt.timer;save();chips()}
+ else if(e.target.closest("#hsHome"))openBoard();
+ else if(e.target.closest("#sayQ"))sayQuestion();
+ else if(e.target.closest("[data-say]"))sayCountry(e.target.closest("[data-say]").dataset.say);
+ else if(e.target.closest("#snd")){opt.sound=!opt.sound;save();chips();if(opt.sound)play("ok")}
+ else if(z){opt.reg=z.dataset.quiz;save();chips();start()}
+ else if(a)answer(+a.dataset.i);
+ else if(e.target.closest("[data-help]"))useHelp(e.target.closest("[data-help]").dataset.help);
+ else if(e.target.closest(".card[data-code]")){const code=e.target.closest(".card").dataset.code,c=C.find(x=>x.code===code);openFact(c);sayCard(c)}
+ else if(e.target.closest("#miss li[data-code]")){const c=C.find(x=>x.code===e.target.closest("#miss li").dataset.code);openFact(c);sayCard(c)}
+ else{const rc=e.target.closest(".rc");if(rc&&S&&screen()==="play"){const v=+rc.dataset.v;openFact(S.qs[v],v);sayCard(S.qs[v])}}
+});
+$("homeBtn").onclick=()=>show("home");
+// closing the card lets a paused automatic move continue (not when going back to a question)
+const closeFact=skip=>{$("fact").classList.add("hide");if(S)S.closedAt=Date.now();syncClock();if(S&&S.resume){S.resume=false;if(skip!==true&&screen()==="play"&&S.v===S.i)autoNext(3000)}};
+$("miss").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("li[data-code]")){e.preventDefault();e.target.click()}});
+$("factClose").onclick=closeFact;$("fact").addEventListener("click",e=>{if(e.target.id==="fact")closeFact()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("fact").classList.contains("hide"))closeFact()});
+// touching the facts card pauses the automatic move to the next flag
+["pointerdown","mouseenter"].forEach(ev=>$("facts").addEventListener(ev,()=>{if(S&&Date.now()-(S.closedAt||0)>600)clearTimeout(S.t)}));
+$("mq").onclick=()=>{const o=$("mastery").classList.toggle("open");$("mq").setAttribute("aria-expanded",o)};
+$("toastX").onclick=()=>$("toast").classList.add("hide");
+$("saveF").addEventListener("submit",e=>{e.preventDefault();saveScore()});
+const closeBoard=()=>$("hs").classList.add("hide");$("hsClose").onclick=closeBoard;$("hs").addEventListener("click",e=>{if(e.target.id==="hs")closeBoard()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("hs").classList.contains("hide"))closeBoard()});
+$("prevBtn").onclick=goPrev;$("fwdBtn").onclick=goFwd;
+$("go").onclick=()=>start();
+$("goLearn").onclick=$("endLearn").onclick=()=>show("learn");
+$("again").onclick=()=>start();
+$("retry").onclick=()=>start(shuffle(S.miss.map(x=>x.c)));
+$("q").addEventListener("input",renderLearn);
+document.addEventListener("keydown",e=>{
+ if(screen()!=="play"||!S||!$("fact").classList.contains("hide"))return;
+ if(e.target.closest&&e.target.closest("input"))return;
+ if(/^[1-4]$/.test(e.key))answer(+e.key-1);
+ else if(e.key==="Enter"&&isDone()&&!(document.activeElement&&document.activeElement.tagName==="BUTTON")){e.preventDefault();$("nextBtn").click()}
+ else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();((e.key==="ArrowRight")===(opt.lang==="he"))?goPrev():goFwd()}
+});
+
+applyLang();show("home");checkVoice();
+// installable app: offline cache + install button
+let deferred=null;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+addEventListener("appinstalled",()=>$("install").classList.add("hide"));
+if(!standalone)$("install").classList.remove("hide");
+$("install").onclick=async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null}else $("howto").classList.remove("hide")};
+$("howtoClose").onclick=()=>$("howto").classList.add("hide");
+$("howto").onclick=e=>{if(e.target.id==="howto")$("howto").classList.add("hide")};
+// crisp SVG flags; emoji flags show until they load, or if they fail
+import("https://cdn.jsdelivr.net/npm/country-flag-icons@1.6.20/string/3x2/+esm").then(m=>{
+ const x=m.AF?m:m.default;if(!x||!x.AF)return;SVG=x;
+ const s=screen();
+ if(s==="home")renderMarquee();else if(s==="learn")renderLearn();else if(s==="end")renderEnd();
+ else if(S&&S.qs[S.v]){setStage();layoutRails()}
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>
