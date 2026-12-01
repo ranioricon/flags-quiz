@@ -652,7 +652,7 @@ function show(s){
  if(S)clearTimeout(S.t);
  if(SS)SS.cancel();
  document.querySelectorAll(".flyer").forEach(e=>e.remove());
- document.body.dataset.s=s;window.scrollTo({top:0});
+ document.body.dataset.s=s;window.scrollTo({top:0});if(swNew)setTimeout(swReload,0);
  syncClock();
  if(s==="home"){renderMarquee();chips()}
  if(s==="learn")renderLearn();
@@ -1194,7 +1194,16 @@ applyLang();show("home");checkVoice();
 // installable app: offline cache + install button
 let deferred=null;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// new version: the browser checks sw.js on every load and whenever the tab comes back; when a new version takes over,
+// a short notice shows and the page reloads (during a game or on the results screen, it waits until the player leaves)
+var swCtl=null,swNew=false;
+function swReload(){if(!swNew||["play","end"].includes(screen()))return;swNew=false;toast((opt.lang==="en"?"A new version is available, loading...":"יש גרסה חדשה, טוענים..."));setTimeout(()=>location.reload(),1200)}
+if("serviceWorker" in navigator){
+ swCtl=navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!swCtl){swCtl=navigator.serviceWorker.controller;return}swNew=true;swReload()});
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});
+}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
 addEventListener("appinstalled",()=>$("install").classList.add("hide"));
 if(!standalone)$("install").classList.remove("hide");
