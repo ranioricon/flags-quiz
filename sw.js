@@ -1,5 +1,5 @@
 // World Flags Quiz – offline support. Bump V when you upload a new version.
-const V = "flags-v22";
+const V = "flags-v23";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CDN = /(^|\.)jsdelivr\.net$|^fonts\.(googleapis|gstatic)\.com$/;
 
